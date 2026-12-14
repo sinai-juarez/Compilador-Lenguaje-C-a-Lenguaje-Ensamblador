@@ -25,7 +25,7 @@ export function validarArchivoC(nombre, tamano) {
     return { ok: false, motivo: `"${nombre}" no es un archivo .c o .h` };
   }
   if (tamano > TAMANO_MAXIMO) {
-    return { ok: false, motivo: `"${nombre}" es demasiado grande (máximo 200 KB)` };
+    return { ok: false, motivo: `"${nombre}" excede el tamaño máximo permitido (200 KB)` };
   }
   return { ok: true };
 }

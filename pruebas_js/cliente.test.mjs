@@ -16,7 +16,7 @@ test("si el worker muere, la compilación pendiente termina con error y se avisa
   assert.equal(r.ok, false);
   assert.equal(r.destino, "arm");
   assert.equal(r.error.fase, "interno");
-  assert.match(r.error.mensaje, /recarga la página/i);
+  assert.match(r.error.mensaje, /recargue la página/i);
 });
 
 test("resultado normal se entrega por id", async () => {

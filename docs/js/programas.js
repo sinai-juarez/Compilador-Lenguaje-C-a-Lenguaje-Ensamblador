@@ -1,6 +1,6 @@
 // "Mis programas": programas del usuario guardados en el navegador (localStorage).
 const CLAVE = "cc.misProgramas";
-const NO_DISPONIBLE = "No se puede guardar en este navegador";
+const NO_DISPONIBLE = "No es posible guardar en este navegador";
 
 function probar(storage) {
   try {

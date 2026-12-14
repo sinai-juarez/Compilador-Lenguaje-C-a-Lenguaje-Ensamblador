@@ -1,47 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Procesador RISC-V con pipeline de 5 etapas, animado" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Procesador RISC-V con pipeline de 5 etapas: flujo de instrucciones, control, adelantamiento y detección de riesgos" font-family="'IBM Plex Sans', system-ui, sans-serif">
   <defs>
     <marker id="ab" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#c9c2b6"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#71717A"/>
     </marker>
     <marker id="at" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#5fb0d8"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#68A4C9"/>
     </marker>
     <marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#f0635a"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#DC6862"/>
     </marker>
   </defs>
   <style>
-    .band{fill:#e0a867;opacity:0;animation:band 5s ease-in-out infinite}
-    .lbl{fill:#6f685f;font:500 11px 'JetBrains Mono',ui-monospace,Menlo,monospace;letter-spacing:.04em;text-anchor:middle;animation:lbl 5s ease-in-out infinite}
-    .d1{animation-delay:1s}.d2{animation-delay:2s}.d3{animation-delay:3s}.d4{animation-delay:4s}
-    @keyframes band{0%,22%,100%{opacity:0}5%,17%{opacity:.09}}
-    @keyframes lbl{0%,22%,100%{fill:#6f685f}5%,17%{fill:#e0a867}}
-    .fwd{fill:none;stroke:#f0635a;stroke-width:2.2;stroke-dasharray:6 5;animation:flow .7s linear infinite,fade 5s ease-in-out infinite}
-    @keyframes flow{to{stroke-dashoffset:-11}}
-    @keyframes fade{0%,40%,100%{opacity:0}55%,85%{opacity:1}}
-    .pulse{fill:none;stroke-width:3;animation:pulse 5s ease-in-out infinite}
-    .hz{stroke:#5fb0d8}.fw{stroke:#f0635a;animation-delay:2.5s}
-    @keyframes pulse{0%,30%,100%{opacity:0}10%,20%{opacity:.8}}
-    @media (prefers-reduced-motion: reduce){.band,.lbl,.fwd,.pulse{animation:none}.fwd{opacity:1}}
+    .stage-sep{stroke:rgba(255,255,255,0.06);stroke-width:1;stroke-dasharray:3 4}
+    .lbl{fill:#71717A;font:500 11px 'JetBrains Mono',ui-monospace,Menlo,monospace;letter-spacing:0.04em;text-anchor:middle;animation:stage-lbl 4s linear infinite}
+    .rail-bg{stroke:rgba(255,255,255,0.08);stroke-width:1.5}
+    .rail-act{stroke:#E5A95E;stroke-width:2;stroke-linecap:round;opacity:0.2;animation:stage-rail 4s linear infinite}
+    .s0{animation-delay:0s}.s1{animation-delay:0.8s}.s2{animation-delay:1.6s}.s3{animation-delay:2.4s}.s4{animation-delay:3.2s}
+    @keyframes stage-lbl{0%,18%{fill:#E5A95E}22%,100%{fill:#71717A}}
+    @keyframes stage-rail{0%,18%{opacity:1}22%,100%{opacity:0.15}}
+
+    .bus-flow{fill:none;stroke:#A1A1AA;stroke-width:1.4;stroke-dasharray:4 10;stroke-opacity:0.55;animation:flow-fwd 1.4s linear infinite}
+    .ctrl-flow{fill:none;stroke:#68A4C9;stroke-width:1.5;stroke-dasharray:4 8;stroke-opacity:0.65;animation:flow-fwd 1.3s linear infinite}
+    .fwd{fill:none;stroke:#E5A95E;stroke-width:2;stroke-dasharray:6 6;stroke-opacity:0.85;animation:flow-fwd 0.9s linear infinite}
+    .hz-flow{fill:none;stroke:#DC6862;stroke-width:1.8;stroke-dasharray:5 6;stroke-opacity:0.85;animation:flow-fwd 1s linear infinite}
+    .unit-active-hz{fill:none;stroke:#DC6862;stroke-width:1.5;opacity:0.25;animation:unit-ping 4s ease-in-out infinite}
+    .unit-active-fw{fill:none;stroke:#E5A95E;stroke-width:1.5;opacity:0.25;animation:unit-ping 4s ease-in-out 2s infinite}
+    @keyframes flow-fwd{to{stroke-dashoffset:-28}}
+    @keyframes unit-ping{0%,35%,100%{opacity:0.2}15%,25%{opacity:0.95}}
+
+    @media (prefers-reduced-motion: reduce){
+      .lbl,.rail-act,.bus-flow,.ctrl-flow,.fwd,.hz-flow,.unit-active-hz,.unit-active-fw{animation:none}
+      .lbl{fill:#A1A1AA}.rail-act{opacity:0.45}
+      .sig-dot{display:none}
+    }
   </style>
 
-  <rect width="800" height="600" fill="#131210"/>
-  <!-- ===== ANIMACIÓN: etapas del pipeline ===== -->
-  <rect class="band" x="2" y="28" width="176" height="540"/>
-  <rect class="band d1" x="187" y="28" width="216" height="540"/>
-  <rect class="band d2" x="411" y="28" width="175" height="540"/>
-  <rect class="band d3" x="594" y="28" width="122" height="540"/>
-  <rect class="band d4" x="724" y="28" width="74" height="540"/>
-  <text class="lbl" x="90" y="20">IF</text>
-  <text class="lbl d1" x="290" y="20">ID</text>
-  <text class="lbl d2" x="494" y="20">EX</text>
-  <text class="lbl d3" x="655" y="20">MEM</text>
-  <text class="lbl d4" x="762" y="20">WB</text>
+  <rect width="800" height="600" fill="#070709"/>
+  <!-- ===== Etapas del pipeline (regla superior de 5 etapas) ===== -->
+  <line class="stage-sep" x1="178" y1="30" x2="178" y2="568"/>
+  <line class="stage-sep" x1="402" y1="30" x2="402" y2="568"/>
+  <line class="stage-sep" x1="585" y1="30" x2="585" y2="568"/>
+  <line class="stage-sep" x1="715" y1="30" x2="715" y2="568"/>
 
+  <text class="lbl s0" x="90" y="17">IF</text>
+  <text class="lbl s1" x="290" y="17">ID</text>
+  <text class="lbl s2" x="494" y="17">EX</text>
+  <text class="lbl s3" x="650" y="17">MEM</text>
+  <text class="lbl s4" x="756" y="17">WB</text>
+
+  <line class="rail-bg" x1="12" y1="25" x2="792" y2="25"/>
+  <line class="rail-act s0" x1="12" y1="25" x2="172" y2="25"/>
+  <line class="rail-act s1" x1="184" y1="25" x2="396" y2="25"/>
+  <line class="rail-act s2" x1="408" y1="25" x2="579" y2="25"/>
+  <line class="rail-act s3" x1="591" y1="25" x2="709" y2="25"/>
+  <line class="rail-act s4" x1="721" y1="25" x2="792" y2="25"/>
 
   <!-- ===================== COMPONENTES ===================== -->
-  <g fill="#1a1917" stroke="#c9c2b6" stroke-width="1.3">
+  <g fill="#0E0E11" stroke="#A1A1AA" stroke-width="1.25">
     <!-- Mux del PC -->
     <rect x="30" y="308" width="18" height="50" rx="9"/>
     <!-- PC -->
@@ -69,19 +85,19 @@
     <rect x="474" y="344" width="18" height="46" rx="9"/>
     <!-- ALU -->
     <polygon points="520,288 552,312 552,352 520,376 520,342 530,332 520,322"/>
-    <!-- Registro de pipeline 2 -->
+    <!-- EX/MEM -->
     <rect x="577" y="180" width="17" height="313"/>
     <!-- Data memory -->
     <rect x="637" y="280" width="56" height="105"/>
-    <!-- Registro de pipeline 3 -->
+    <!-- MEM/WB -->
     <rect x="707" y="210" width="17" height="283"/>
     <!-- Mux de write-back -->
     <rect x="765" y="326" width="18" height="48" rx="9"/>
   </g>
 
-  <!-- Unidades en azul -->
-  <g fill="#1a1917" stroke="#5fb0d8" stroke-width="1.3">
-    <rect x="222" y="97" width="76" height="36" rx="14"/>
+  <!-- Unidades de control y riesgos -->
+  <g fill="#0E0E11" stroke="#68A4C9" stroke-width="1.25">
+    <rect x="222" y="97" width="76" height="36" rx="12"/>
     <ellipse cx="256" cy="192" rx="18" ry="37"/>
     <rect x="508" y="490" width="64" height="36" rx="12"/>
     <!-- Campos de control en los registros de pipeline -->
@@ -93,8 +109,8 @@
     <rect x="707" y="212" width="17" height="20"/>
   </g>
 
-  <!-- ===================== CABLES NEGROS CON FLECHA ===================== -->
-  <g fill="none" stroke="#c9c2b6" stroke-width="1.3" marker-end="url(#ab)">
+  <!-- ===================== BUSES DE DATOS ===================== -->
+  <g fill="none" stroke="#52525B" stroke-width="1.25" marker-end="url(#ab)">
     <!-- Etapa IF -->
     <path d="M48,333 H60"/>
     <path d="M77,335 H100"/>
@@ -166,16 +182,16 @@
     <path d="M732,465 V518 H572"/>
   </g>
 
-  <!-- Cables negros sin flecha -->
-  <g fill="none" stroke="#c9c2b6" stroke-width="1.3">
+  <!-- Cables sin flecha -->
+  <g fill="none" stroke="#52525B" stroke-width="1.25">
     <path d="M138,245 H155"/>
     <path d="M208,123 V412"/>
     <path d="M372,189 H384"/>
     <path d="M384,160 V220"/>
   </g>
 
-  <!-- ===================== SEÑALES DE CONTROL (AZUL) ===================== -->
-  <g fill="none" stroke="#5fb0d8" stroke-width="1.2" marker-end="url(#at)">
+  <!-- ===================== SEÑALES DE CONTROL ===================== -->
+  <g fill="none" stroke="#68A4C9" stroke-width="1.2" marker-end="url(#at)">
     <path d="M268,165 H300 V88 H8 V488 H169"/>
     <path d="M222,110 H67 V313"/>
     <path d="M178,110 V240"/>
@@ -188,7 +204,7 @@
   </g>
 
   <!-- ===================== PUNTOS DE UNIÓN ===================== -->
-  <g fill="#c9c2b6">
+  <g fill="#71717A">
     <circle cx="87" cy="335" r="2.2"/>
     <circle cx="155" cy="245" r="2.2"/>
     <circle cx="208" cy="185" r="2.2"/>
@@ -206,31 +222,54 @@
     <circle cx="600" cy="465" r="2.2"/>
     <circle cx="732" cy="465" r="2.2"/>
   </g>
-  <g fill="#5fb0d8">
+  <g fill="#68A4C9">
     <circle cx="178" cy="110" r="2.2"/>
     <circle cx="420" cy="189" r="2.2"/>
     <circle cx="775" cy="222" r="2.2"/>
   </g>
 
-  <!-- ===================== FLECHAS ROJAS ===================== -->
-  <g fill="none" stroke="#f0635a" stroke-width="1.3" marker-end="url(#ar)">
+  <!-- ===================== FLECHAS DE RIESGO ===================== -->
+  <g fill="none" stroke="#DC6862" stroke-width="1.25" marker-end="url(#ar)">
     <path d="M228,100 L202,71"/>
     <path d="M540,526 V561"/>
   </g>
 
+  <!-- ===================== FLUJOS ANIMADOS (DATOS, CONTROL, FORWARDING, RIESGO) ===================== -->
+  <!-- Bus PC+4 y ruta de salto / lectura de instrucciones -->
+  <path class="bus-flow" d="M87,335 V228 H119 M138,245 H155 V190 H20 V343 H30"/>
+  <path class="bus-flow" d="M187,412 H258 M294,412 H394"/>
+  <path class="bus-flow" d="M187,247 H303 M322,232 H328 V73 H12 V322 H30"/>
+
+  <!-- Señales activas de Control y Forwarding/Hazard -->
+  <path class="ctrl-flow" d="M268,165 H300 V88 H8 V488 H169"/>
+  <path class="ctrl-flow" d="M724,222 H775 V326 M775,222 V98 H335 V268"/>
+  <path class="ctrl-flow" d="M516,490 V400 H483 V390 M528,490 V470 H500 V328 H483 V318"/>
+
+  <!-- Riesgos y stall (Hazard detection -> PC / Mux control / IF.Flush) -->
+  <path class="hz-flow" d="M222,110 H67 V313 M178,110 V240"/>
+  <path class="hz-flow" d="M260,133 V145 H364 V167"/>
+  <path class="hz-flow" d="M228,100 L202,71"/>
+
+  <!-- Rutas de Forwarding (EX/MEM -> ALU y MEM/WB -> ALU) -->
+  <path class="fwd" d="M552,332 H612 V390 H660 V535 H455 V295 H474"/>
+  <path class="fwd" d="M783,350 H795 V555 H463 V379 H474"/>
+
+  <!-- Resalte sutil en unidades activas -->
+  <rect class="unit-active-hz" x="220" y="95" width="80" height="40" rx="13"/>
+  <rect class="unit-active-fw" x="506" y="488" width="68" height="40" rx="13"/>
+
   <!-- ===================== CAJAS DE CÓDIGO ===================== -->
-  <g font-family="'Courier New', Consolas, monospace" font-size="9" fill="#aaa398">
-    <rect x="120" y="36" width="86" height="33" fill="#221f1c" stroke="#34312c"/>
+  <g font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="8.5" fill="#A1A1AA">
+    <rect x="120" y="36" width="88" height="33" rx="4" fill="#121216" stroke="rgba(220,104,98,0.45)"/>
     <text x="126" y="49">lw x3, 0(x1)</text>
     <text x="126" y="63">add x4, x3, x2</text>
-    <rect x="500" y="562" width="86" height="33" fill="#221f1c" stroke="#34312c"/>
+    <rect x="500" y="562" width="88" height="33" rx="4" fill="#121216" stroke="rgba(229,169,94,0.45)"/>
     <text x="506" y="575">add x3, x1, x2</text>
     <text x="506" y="589">sub x4, x3, x5</text>
   </g>
 
-  <!-- ===================== TEXTOS NEGROS ===================== -->
-  <g fill="#ece7df" font-weight="bold" font-size="9" text-anchor="middle">
-    <!-- Muxes -->
+  <!-- ===================== TEXTOS DE BLOQUES ===================== -->
+  <g fill="#F4F4F5" font-weight="500" font-size="9" text-anchor="middle">
     <text x="39" y="326">M</text><text x="39" y="335">u</text><text x="39" y="344">x</text>
     <text x="364" y="183">M</text><text x="364" y="193">u</text><text x="364" y="203">x</text>
     <text x="483" y="288">M</text><text x="483" y="297">u</text><text x="483" y="306">x</text>
@@ -250,8 +289,8 @@
     <text x="127" y="249" font-size="8">+</text>
     <text x="311" y="236" font-size="8">+</text>
   </g>
-  <g fill="#ece7df" font-size="9">
-    <text x="94" y="268" text-anchor="middle" font-weight="bold">4</text>
+  <g fill="#D4D4D8" font-size="9">
+    <text x="94" y="268" text-anchor="middle" font-weight="500">4</text>
     <text x="342" y="208" text-anchor="middle">0</text>
     <text x="181" y="236">IF/ID</text>
     <text x="390" y="142">ID/EX</text>
@@ -259,9 +298,9 @@
     <text x="697" y="205">MEM/WB</text>
   </g>
 
-  <!-- ===================== TEXTOS AZULES ===================== -->
-  <g fill="#5fb0d8" font-size="9" text-anchor="middle">
-    <g font-weight="bold">
+  <!-- ===================== TEXTOS DE CONTROL ===================== -->
+  <g fill="#68A4C9" font-size="9" text-anchor="middle">
+    <g font-weight="500">
       <text x="260" y="109">Hazard</text>
       <text x="260" y="119">detection</text>
       <text x="260" y="129">unit</text>
@@ -278,14 +317,44 @@
     <text x="44" y="86">IF.Flush</text>
   </g>
 
-  <!-- ===== ANIMACIÓN: forwarding, riesgos y datos viajando ===== -->
-  <rect class="pulse hz" x="219" y="94" width="82" height="42" rx="16"/>
-  <rect class="pulse fw" x="505" y="487" width="70" height="42" rx="14"/>
-  <path class="fwd" d="M552,332 H612 V390 H660 V535 H455 V295 H474"/>
-  <path class="fwd" d="M783,350 H795 V555 H463 V379 H474"/>
-  <g stroke="#131210" stroke-width="1.5">
-    <circle r="5" fill="#f0635a"><animateMotion dur="5s" repeatCount="indefinite" path="M48,333 H187 V298 H359 V282 H492 V305 H552 V332 H693 V338 H783 V350 H795 V555 H233 V360 H293"/></circle>
-    <circle r="5" fill="#e0a867"><animateMotion dur="5s" begin="-1.67s" repeatCount="indefinite" path="M48,333 H187 V298 H359 V282 H492 V305 H552 V332 H693 V338 H783 V350 H795 V555 H233 V360 H293"/></circle>
-    <circle r="5" fill="#5fb0d8"><animateMotion dur="5s" begin="-3.33s" repeatCount="indefinite" path="M48,333 H187 V298 H359 V282 H492 V305 H552 V332 H693 V338 H783 V350 H795 V555 H233 V360 H293"/></circle>
+  <!-- ===================== PULSOS DE INSTRUCCIONES EN PIPELINE ===================== -->
+  <g class="sig-dot" stroke="#070709" stroke-width="1.5">
+    <!-- Ruta principal: Fetch -> Decode -> Execute -> Memory -> WriteBack -->
+    <circle r="4" fill="#E5A95E">
+      <animateMotion dur="4s" repeatCount="indefinite" path="M48,333 H187 V298 H359 V282 H492 V305 H552 V332 H693 V338 H783 V350 H795 V555 H233 V360 H293"/>
+    </circle>
+    <circle r="4" fill="#E5A95E">
+      <animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M48,333 H187 V298 H359 V282 H492 V305 H552 V332 H693 V338 H783 V350 H795 V555 H233 V360 H293"/>
+    </circle>
+    <!-- Lectura rs2 + escritura a Data memory -->
+    <circle r="3.5" fill="#F4F4F5">
+      <animateMotion dur="4s" begin="-0.8s" repeatCount="indefinite" path="M187,320 H293 M359,355 H474 M492,367 H505 V359 H520 M552,332 H577 M594,405 H625 V370 H637"/>
+    </circle>
+    <!-- Señal de control cruzando etapas -->
+    <circle r="3.5" fill="#68A4C9">
+      <animateMotion dur="4s" begin="-1.2s" repeatCount="indefinite" path="M274,185 H356 M372,189 H394 M411,160 H565 V195 H594 V217 H665 V280"/>
+    </circle>
+    <!-- Adelantamiento EX/MEM -> ALU -->
+    <circle r="3.5" fill="#DC6862">
+      <animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M552,332 H612 V390 H660 V535 H455 V295 H474"/>
+    </circle>
   </g>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTplZGY3Nzg2MS0xZmQ0LTQ0MmUtOWU3OC05NmMxYzBmMjU1MTYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCj7VcK/KpAN2hCiXSVfYYUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplN2IzYzMwNS05YTc3LTRjY2QtOTlhZS05Yjg2ZTI0MDI0OTNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNohSNS1h7pdxb7kuyZ3GMlagAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggkw8f7eY5OvxVzyyKm6rtX8FxGZaZ3k0wqzvj88QvQ6WkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaCSmVq78xGxKn2cyPkTg2ZsAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPTnv/+qggEUGD0dpPrLKKOoq8vN4mcf3d0ecVeUwxqGZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTE8Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmVkZjc3ODYxLTFmZDQtNDQyZS05ZTc4LTk2YzFjMGYyNTUxNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjk0MGI1NjdhLTdlYjUtNGIzMy04NTgxLWJlMjdkYmE2YWU2ZHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCTDx/t5jk6/FXPLIqbqu1fwXEZlpneTTCrO+PzxC9DpaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggw5vwx4ZUoAnknuf8nlChguR7y76/YqdTlpPZbUXKyWuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggq4ZX4v0EHNiWW665UoeOc7Ri71FC0ZY1SiWN4wTtm510Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKJH3ivmzLDaTTiSLeGJdhzPCIwLyCP7GZ5+r9zJwC9uFz9nl4jDgnTkNqHeEE9KcoHu+2o9NpAFLhaipLGandg=</c2pa:manifest></metadata></svg>
+
+  <!-- ===================== LEYENDA DE SEÑALES (esquina inferior izquierda libre) ===================== -->
+  <g transform="translate(12, 506)">
+    <rect width="194" height="78" rx="6" fill="#0E0E11" stroke="rgba(255,255,255,0.08)"/>
+    <g font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="9.5" fill="#A1A1AA">
+      <line x1="12" y1="18" x2="28" y2="18" stroke="#A1A1AA" stroke-width="1.75"/>
+      <text x="36" y="21">Datos (32 bits)</text>
+
+      <line x1="12" y1="35" x2="28" y2="35" stroke="#68A4C9" stroke-width="1.75"/>
+      <text x="36" y="38">Control de etapas</text>
+
+      <line x1="12" y1="52" x2="28" y2="52" stroke="#E5A95E" stroke-width="1.75" stroke-dasharray="4 3"/>
+      <text x="36" y="55">Adelantamiento</text>
+
+      <line x1="12" y1="69" x2="28" y2="69" stroke="#DC6862" stroke-width="1.75" stroke-dasharray="4 3"/>
+      <text x="36" y="72">Riesgo / IF.Flush</text>
+    </g>
+  </g>
+</svg>

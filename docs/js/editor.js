@@ -43,7 +43,7 @@ const resaltado = HighlightStyle.define([
   { tag: [t.number, t.bool, t.null], color: "var(--sx-numero)" },
   { tag: [t.string, t.character, t.special(t.string)], color: "var(--sx-cadena)" },
   { tag: [t.function(t.variableName), t.function(t.definition(t.variableName)), t.macroName], color: "var(--sx-funcion)" },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--sx-coment)", fontStyle: "italic" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--sx-coment)" },
   { tag: [t.operator, t.punctuation, t.bracket], color: "var(--sx-operador)" },
 ]);
 

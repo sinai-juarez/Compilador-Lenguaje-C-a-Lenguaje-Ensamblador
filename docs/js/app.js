@@ -10,6 +10,11 @@ import { escapar, resaltarAsm, resaltarVhdl } from "./resaltado.js";
 import { dibujarGrafo } from "./arbol-grafo.js";
 import { iniciarVistas, VISTAS_APP } from "./vistas.js";
 import { EMULADORES, AL_COMPILAR, paraEmulador } from "./emulador.js";
+import { enlacesEmulador } from "./emular.js";
+import { iniciarTema } from "./tema.js";
+import { iniciarGuia } from "./guia.js";
+
+iniciarTema();
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -81,7 +86,7 @@ function consola(lineas) {
     div.textContent = texto;
     if (linea) {
       div.classList.add("clic");
-      div.title = "Ir a la línea";
+      div.title = "Ir a esta línea";
       div.addEventListener("click", () => { location.hash = "editor"; editor.irA(linea, columna); });
     }
     return div;
@@ -167,10 +172,10 @@ BOTONES_DESTINO.forEach((b, i) => {
 // ---------- Etapas del pipeline: qué muestra cada una ----------
 const VISTAS_FASE = {
   tokens: ["Tokens", "Lo que produce el análisis léxico", "LEX"],
-  arbol: ["Árbol sintáctico", "Clic en un nodo para plegarlo; el nombre sobre cada línea es el campo del padre", "AST"],
-  semantico: ["Árbol con tipos", "El análisis semántico agrega el tipo de cada expresión (: int, : char…)", "SEM"],
+  arbol: ["Árbol sintáctico", "Haga clic en un nodo para plegarlo. El nombre sobre cada línea es el campo del nodo padre", "AST"],
+  semantico: ["Árbol con tipos", "El análisis semántico añade el tipo de cada expresión (: int, : char…)", "SEM"],
   tac: ["Código de tres direcciones", "Representación intermedia, igual para las tres arquitecturas", "TAC"],
-  ensamblador: ["Ensamblador generado", "Programa completo, listo para ensamblar o emular", "ASM"],
+  ensamblador: ["Ensamblador generado", "Programa completo, que puede ensamblarse o emularse sin cambios", "ASM"],
   codigo_maquina: ["Código máquina", "Dirección, palabra de 32 bits e instrucción", "HEX"],
 };
 
@@ -224,7 +229,7 @@ function pintarCinta(estadoCinta, faseError) {
   BOTONES_FASE.forEach((b, i) => {
     b.classList.toggle("hecha", estadoCinta !== "trabajando" && i < hasta);
     b.classList.toggle("fallo", estadoCinta === "error" && i === hasta);
-    const detalle = b.classList.contains("hecha") ? "completa" : b.classList.contains("fallo") ? "aquí se detuvo" : "pendiente";
+    const detalle = b.classList.contains("hecha") ? "completa" : b.classList.contains("fallo") ? "aquí se detuvo la compilación" : "pendiente";
     b.setAttribute("aria-label", `${i + 1}. ${b.dataset.fase}: ${detalle}`);
   });
 }
@@ -260,16 +265,11 @@ function pintarAccionesAsm() {
   const d = estado.resultado?.destino ?? estado.destino;
   $("#ext-asm").textContent = EXTENSION[d];
   $("#ind-destino").textContent = NOMBRES[d];
-  const emu = EMULADORES[d];
-  const enlace = $("#enlace-emulador");
-  enlace.hidden = !emu;
-  if (emu) {
-    enlace.href = emu.url;
-    enlace.title = `Copia el ensamblador y abre ${emu.nombre} en otra pestaña`;
-    enlace.setAttribute("aria-label", `Emular en ${emu.nombre} (copia el código y abre otra pestaña)`);
-  }
-  if (estado.resultado) enlace.removeAttribute("aria-disabled");
-  else enlace.setAttribute("aria-disabled", "true");
+  const boton = $("#btn-emular");
+  const nombres = (EMULADORES[d] ?? []).map((e) => e.nombre).join(", ");
+  boton.title = `Abre el ensamblador en ${nombres}`;
+  if (estado.resultado) boton.removeAttribute("aria-disabled");
+  else boton.setAttribute("aria-disabled", "true");
 }
 
 // ---------- Página 3: VHDL (siempre para el procesador RISC-V con Pipelining) ----------
@@ -292,7 +292,7 @@ function pintarVhdl() {
   $("#meta-archivo").title = archivo;
   $("#meta-lineas").textContent = lineas.toLocaleString("es");
   $("#meta-kb").textContent = `${kb.toFixed(1)} KB`;
-  $("#meta-arq").textContent = "RV32I (RISC-V con Pipelining)";
+  $("#meta-arq").textContent = "RV32I";
   $("#titulo-vhdl").textContent = archivo;
   const pre = document.createElement("pre");
   pre.className = "vhd";
@@ -306,7 +306,7 @@ function marcarObsoleta() {
   const vieja = editor.obtener() !== estado.codigoCompilado || estado.destino !== estado.resultado.destino;
   for (const id of ["#salida", "#salida-vhdl"]) $(id).classList.toggle("obsoleta", vieja);
   $("#meta-compilacion").textContent = vieja
-    ? "El código o el destino cambió: vuelve a compilar"
+    ? "El código o la arquitectura destino cambió. Vuelva a compilar"
     : `${estado.resultado.ms} ms · ${estado.nombre}`;
 }
 
@@ -350,7 +350,7 @@ function pintarPasos() {
     a.classList.toggle("hecho", i >= 0 && j < i);
     if (bloqueado) {
       a.setAttribute("aria-disabled", "true");
-      a.title = "Compila primero el código C";
+      a.title = "Primero compile el código C";
     } else {
       a.removeAttribute("aria-disabled");
       a.removeAttribute("title");
@@ -362,7 +362,7 @@ for (const a of $$(".ap-paso, #btn-ir-vhdl")) {
   a.addEventListener("click", (e) => {
     if (a.getAttribute("aria-disabled") === "true") {
       e.preventDefault();
-      consola([{ clase: "aviso", texto: "Compila primero: presiona Compilar (Ctrl+Enter) en el paso 1." }]);
+      consola([{ clase: "aviso", texto: "Primero compile el programa: presione Compilar (Ctrl+Enter) en el paso 1." }]);
     }
   });
 }
@@ -374,6 +374,9 @@ function mostrarTransicion(mostrar, texto) {
 }
 
 // ---------- Compilar ----------
+// Quien necesite el resultado (la guía) se suscribe; dentro de la guía no se cambia de página.
+const oyentesCompilacion = [];
+const enGuia = () => vistaActual === "guia";
 const compilador = crearCompilador({
   alProgreso: (texto) => { $("#carga-texto").textContent = texto; },
   alListo: () => {
@@ -385,14 +388,15 @@ const compilador = crearCompilador({
       estado.pendiente = false;
       compilar();
     } else {
-      consola([{ clase: "info", texto: "Compilador listo. Presiona Compilar o Ctrl+Enter." }]);
+      consola([{ clase: "info", texto: "El compilador está listo. Presione Compilar o Ctrl+Enter." }]);
     }
+    guia?.alListo();
   },
   alFallo: (texto) => {
     const t = document.querySelector(".tarjeta");
     t.classList.add("fallo");
     t.querySelector("h2").textContent = "No se pudo cargar el compilador";
-    $("#carga-texto").textContent = `${texto}. Revisa tu conexión y recarga.`;
+    $("#carga-texto").textContent = `${texto}. Verifique su conexión y recargue la página.`;
     t.querySelector(".giro").hidden = true;
     $("#led-runtime").dataset.estado = "fallo";
     consola([{ clase: "error", texto: `No se pudo cargar el compilador: ${texto}` }]);
@@ -403,8 +407,8 @@ export async function compilar() {
   if (!estado.listo) {
     // Todavía carga Pyodide: se recuerda el pedido y se compila al terminar la carga.
     estado.pendiente = true;
-    if (location.hash !== "#editor") location.hash = "editor";
-    consola([{ clase: "info", texto: `El compilador se está cargando; compilará para ${NOMBRES[estado.destino]} en cuanto esté listo…` }]);
+    if (!enGuia() && location.hash !== "#editor") location.hash = "editor";
+    consola([{ clase: "info", texto: `El compilador se está cargando. El programa se compilará para ${NOMBRES[estado.destino]} en cuanto esté listo…` }]);
     return;
   }
   if (estado.compilando) return;
@@ -416,7 +420,7 @@ export async function compilar() {
   boton.setAttribute("aria-busy", "true");
   consola([{ clase: "info", texto: `Compilando para ${NOMBRES[destino]}…` }]);
   pintarCinta("trabajando");
-  mostrarTransicion(true, `Compilando para ${NOMBRES[destino]}…`);
+  if (!enGuia()) mostrarTransicion(true, `Compilando para ${NOMBRES[destino]}…`);   // la guía tiene su propia animación
 
   // La animación dura al menos 350 ms, aunque el compilador termine antes.
   const [r] = await Promise.all([compilador.compilar(codigo, destino), esperar(sinMovimiento() ? 0 : 350)]);
@@ -442,14 +446,15 @@ export async function compilar() {
     guardarSesion();
     const k = avisos.length;
     consola([{ clase: "exito", texto: `✓ Compilado para ${NOMBRES[destino]} en ${r.ms} ms · ${k} aviso${k === 1 ? "" : "s"}` }, ...avisos]);
-    if (location.hash !== "#compilado") location.hash = "compilado";
+    if (!enGuia() && location.hash !== "#compilado") location.hash = "compilado";
   } else {
     // El error se queda en el paso 1: se marca la línea y se abre la consola.
     editor.marcarError(r.error.linea);
     pintarCinta("error", r.error.fase);
-    if (location.hash !== "#editor") location.hash = "editor";
+    if (!enGuia() && location.hash !== "#editor") location.hash = "editor";
     consola([{ clase: "error", texto: `✗ ${textoError(r.error)}`, linea: r.error.linea, columna: r.error.columna }, ...avisos]);
   }
+  for (const fn of oyentesCompilacion) fn(r);
 }
 $("#btn-compilar").addEventListener("click", compilar);
 document.addEventListener("keydown", (e) => {
@@ -496,7 +501,7 @@ async function copiar(boton, texto) {
     boton.dataset.copiado = "ok";
   } catch {
     boton.dataset.copiado = "error";
-    consola([{ clase: "error", texto: "✗ No se pudo copiar al portapapeles: selecciona el texto y copia con Ctrl+C." }]);
+    consola([{ clase: "error", texto: "✗ No se pudo copiar al portapapeles. Seleccione el texto y cópielo con Ctrl+C." }]);
   }
   clearTimeout(boton._t);
   boton._t = setTimeout(() => { delete boton.dataset.copiado; }, 1400);
@@ -504,26 +509,32 @@ async function copiar(boton, texto) {
 $("#btn-copiar").addEventListener("click", () => copiar($("#btn-copiar"), textoPestana(estado.pestana)));
 $("#btn-copiar-vhdl").addEventListener("click", () => copiar($("#btn-copiar-vhdl"), textoPestana("vhdl")));
 
-// "Emular": copia el ensamblador y deja que el enlace abra el emulador en otra pestaña.
-$("#enlace-emulador").addEventListener("click", (e) => {
-  const texto = textoPestana("ensamblador");
-  if (!texto) {
-    e.preventDefault();
-    consola([{ clase: "aviso", texto: "Compila primero: el botón Emular copia el ensamblador y abre el emulador." }]);
+// "Emular": menú con los emuladores en línea de la arquitectura compilada.
+function abrirMenuEmular(abrir) {
+  $("#lista-emular").hidden = !abrir;
+  $("#btn-emular").setAttribute("aria-expanded", String(abrir));
+}
+$("#btn-emular").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const r = estado.resultado;
+  if (!r?.ensamblador) {
+    consola([{ clase: "aviso", texto: "Primero compile el programa. El botón Emular abre el ensamblador en un emulador en línea." }]);
     return;
   }
-  const destino = estado.resultado.destino;
-  const nombre = EMULADORES[destino]?.nombre ?? "el emulador";
-  navigator.clipboard?.writeText(paraEmulador(texto, destino)).then(() => consola([{
-    clase: "exito",
-    texto: `✓ Ensamblador copiado. En ${nombre}: borra el ejemplo, pega (Ctrl+V), Compile and Load (F5) y Continue (F3).`,
-  }])).catch(() => consola([{
-    clase: "error", texto: "✗ No se pudo copiar el ensamblador: usa el botón Copiar antes de pegarlo en el emulador.",
-  }]));
+  const abrir = $("#lista-emular").hidden;
+  if (abrir) {
+    $("#emular-opciones").replaceChildren(...enlacesEmulador(r, {
+      descargar, nombreArchivo: nombreDescarga(r.destino, "asm"), clase: "item",
+      avisar: (texto, clase) => { abrirMenuEmular(false); consola([{ clase, texto }]); },
+    }));
+  }
+  abrirMenuEmular(abrir);
+  if (abrir) $("#emular-opciones a")?.focus();
 });
 
 // ---------- Menú de atajos ----------
 function cerrarMenus() {
+  abrirMenuEmular(false);
   $("#lista-atajos").hidden = true;
   $("#btn-atajos").setAttribute("aria-expanded", "false");
 }
@@ -533,10 +544,10 @@ $("#btn-atajos").addEventListener("click", (e) => {
   $("#lista-atajos").hidden = !abrir;
   $("#btn-atajos").setAttribute("aria-expanded", String(abrir));
 });
-document.addEventListener("click", (e) => { if (!e.target.closest("#menu-atajos")) cerrarMenus(); });
+document.addEventListener("click", (e) => { if (!e.target.closest("#menu-atajos, #menu-emular")) cerrarMenus(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  const habiaMenu = !$("#lista-atajos").hidden;
+  const habiaMenu = !$("#lista-atajos").hidden || !$("#lista-emular").hidden;
   cerrarMenus();
   if (!habiaMenu && consolaAbierta()) abrirConsola(false);
 });
@@ -569,14 +580,20 @@ if (estado.resultado) pintarCinta("ok");
 pintarResultado();
 
 // ---------- Menú de programas y navegación entre páginas ----------
-let vistas;
+let vistas, guia;
 const menu = iniciarMenu({
   editor, ejemplos, consola, ponerNombre, descargar,
   obtenerNombre: () => estado.nombre,
   alCambiarMios: () => vistas?.refrescarMios(),
 });
+guia = iniciarGuia({
+  editor, ejemplos, estado, menu, ponerDestino, ponerNombre, compilar, copiar, descargar, guardarPref,
+  alCompilar: (fn) => oyentesCompilacion.push(fn),
+});
 vistas = iniciarVistas({
   ejemplos, menu,
+  // Quien eligió salir de la guía va directo al editor completo.
+  omitirGuia: () => leerPref("cc.guia") === "no",
   alMostrarEditor: () => {
     editor.enfocar?.();
     requestAnimationFrame(medirSelector);   // el selector se mide ya visible
@@ -594,6 +611,7 @@ vistas = iniciarVistas({
       vista.classList.add("ap-entra");
     }
     if (i < 0) abrirConsola(false);
+    if (actual === "guia") guia.mostrar(); else guia.ocultar();
     cerrarMenus();
     pintarPasos();
   },
@@ -607,5 +625,7 @@ document.fonts?.ready.then(medirSelector);
 window.addEventListener("resize", medirSelector);
 
 $("#btn-guardar-pie").addEventListener("click", () => menu.guardarActual());
+// Volver a la guía desde el editor: deja de omitirla.
+$("#btn-guia").addEventListener("click", () => guardarPref("cc.guia", "si"));
 
 export { editor, ejemplos, estado, consola, menu, vistas };

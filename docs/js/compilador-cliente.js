@@ -1,5 +1,5 @@
 // Lado de la página: habla con js/worker.js y devuelve promesas por cada compilación.
-const RECARGAR = "El compilador dejó de responder; recarga la página.";
+const RECARGAR = "El compilador dejó de responder. Recargue la página.";
 
 function workerReal() {
   return new Worker(new URL("./worker.js", import.meta.url), { type: "module" });

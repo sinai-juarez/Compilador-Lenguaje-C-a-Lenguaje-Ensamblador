@@ -1,4 +1,5 @@
 // Menú "Programas": Mis programas (del usuario), ejemplos incluidos, Nuevo, Abrir .c, Descargar .c.
+import { INFO_EJEMPLOS } from "./ejemplos-info.js";
 import { crearAlmacen, normalizarNombre } from "./programas.js";
 import { validarArchivoC } from "./formato.js";
 
@@ -15,7 +16,7 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
     editor.poner(codigo);
     editor.marcarError(null);
     ponerNombre(nombre);
-    consola([{ clase: "info", texto: `Abierto ${nombre}${origen ? ` (${origen})` : ""}. Presiona Compilar.` }]);
+    consola([{ clase: "info", texto: `Abierto ${nombre}${origen ? ` (${origen})` : ""}. Presione Compilar.` }]);
   }
 
   function cerrar() {
@@ -31,7 +32,7 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
   function guardarActual() {
     const nombre = normalizarNombre(prompt("Nombre del programa:", obtenerNombre()));
     if (nombre === null) return;
-    if (almacen.existe(nombre) && !confirm(`Ya existe "${nombre}". ¿Reemplazarlo?`)) return;
+    if (almacen.existe(nombre) && !confirm(`Ya existe un programa llamado "${nombre}". ¿Desea reemplazarlo?`)) return;
     try {
       almacen.guardar(nombre, editor.obtener());
       ponerNombre(nombre);
@@ -45,7 +46,7 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
   function renombrar(viejo) {
     const nuevo = normalizarNombre(prompt("Nuevo nombre:", viejo));
     if (nuevo === null || nuevo === viejo) return;
-    if (almacen.existe(nuevo) && !confirm(`Ya existe "${nuevo}". ¿Reemplazarlo?`)) return;
+    if (almacen.existe(nuevo) && !confirm(`Ya existe un programa llamado "${nuevo}". ¿Desea reemplazarlo?`)) return;
     try {
       almacen.renombrar(viejo, nuevo);
       if (obtenerNombre() === viejo) ponerNombre(nuevo);
@@ -57,7 +58,7 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
   }
 
   function borrar(nombre) {
-    if (!confirm(`¿Borrar "${nombre}" de Mis programas?`)) return;
+    if (!confirm(`¿Desea borrar "${nombre}" de Mis programas?`)) return;
     try { almacen.borrar(nombre); } catch (e) { consola([{ clase: "error", texto: `✗ ${e.message}` }]); }
     pintar();
     alCambiarMios();
@@ -104,10 +105,10 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
       titulo("Mis programas"),
     ];
     if (!almacen.disponible) {
-      hijos.push(nota("No se puede guardar en este navegador (almacenamiento bloqueado)."));
+      hijos.push(nota("No es posible guardar en este navegador (el almacenamiento está bloqueado)."));
     } else {
       const mios = almacen.listar();
-      if (!mios.length) hijos.push(nota("Aún no guardas programas. Se guardan solo en este navegador."));
+      if (!mios.length) hijos.push(nota("Aún no hay programas guardados. Se guardan únicamente en este navegador."));
       for (const n of mios) {
         hijos.push(item(n, () => abrirPrograma(n, almacen.obtener(n) ?? "", "Mis programas"), [
           icono("i-pencil", `Renombrar ${n}`, () => renombrar(n)),
@@ -118,7 +119,10 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
     }
     hijos.push(document.createElement("hr"), titulo("Ejemplos incluidos"));
     for (const [n, codigo] of Object.entries(ejemplos)) {
-      hijos.push(item(n, () => abrirPrograma(n, codigo, "ejemplo")));
+      const fila = item(INFO_EJEMPLOS[n]?.titulo ?? n, () => abrirPrograma(n, codigo, "ejemplo"));
+      fila.title = n;
+      fila.classList.add("ejemplo");
+      hijos.push(fila);
     }
     lista.replaceChildren(...hijos);
   }
@@ -132,7 +136,7 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
     }
     const texto = await archivo.text();
     if (texto.includes("\0")) {
-      consola([{ clase: "error", texto: `✗ "${archivo.name}" no es un archivo de texto` }]);
+      consola([{ clase: "error", texto: `✗ "${archivo.name}" no es un archivo de texto.` }]);
       return;
     }
     abrirPrograma(archivo.name, texto, "archivo");

@@ -48,7 +48,7 @@ test("almacenamiento bloqueado: no disponible y guardar avisa", () => {
   const a = crearAlmacen(storageQueLanza);
   assert.equal(a.disponible, false);
   assert.deepEqual(a.listar(), []);
-  assert.throws(() => a.guardar("a.c", "x"), { message: "No se puede guardar en este navegador" });
+  assert.throws(() => a.guardar("a.c", "x"), { message: "No es posible guardar en este navegador" });
 });
 
 test("sin localStorage en absoluto", () => {
