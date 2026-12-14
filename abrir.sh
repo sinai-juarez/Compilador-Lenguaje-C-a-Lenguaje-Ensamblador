@@ -12,5 +12,10 @@ done
 URL="http://localhost:${PUERTO}/"
 echo "Sirviendo $(pwd)"
 echo "Abre: ${URL}   (Ctrl+C para detener)"
-( sleep 1; xdg-open "$URL" >/dev/null 2>&1 ) &
+if command -v open >/dev/null 2>&1 && [ "$(uname)" = "Darwin" ]; then
+  ABRIR=open            # macOS
+else
+  ABRIR=xdg-open        # Linux
+fi
+( sleep 1; "$ABRIR" "$URL" >/dev/null 2>&1 ) &
 exec python3 -m http.server "$PUERTO" --bind 127.0.0.1

@@ -93,7 +93,7 @@ RUTA_RISCV_PIPELINE=<repo>/RISCV_Pipeline/RISCV_Pipeline/src python3 -m unittest
 
 ```bash
 python3 -m unittest discover -s pruebas -t .
-node --test pruebas_js/
+node --test pruebas_js/*.mjs
 ```
 
 Si se modifica algo en `compilador/`, hay que actualizar la página con:
