@@ -1,11 +1,10 @@
 """
-Pruebas de la fase 6 (ensamblador -> código máquina -> procesador VHDL): RISC-V, MIPS y ARM.
+Pruebas de la fase 6 (ensamblador -> código máquina -> VHDL).
 
-Para cada programa de pruebas/programas:
-  - ensambla el RISC-V / MIPS / ARM generado y ejecuta el código máquina (sim_maquina.py)
-  - lo ejecuta en el modelo ciclo a ciclo del procesador segmentado
-    (modelo_segmentado*.py, espejos de procesador_{riscv,mips,arm}.vhd)
-  - compara ambos con gcc
+  - codificación de instrucciones RISC-V, MIPS y ARM
+  - para cada programa de pruebas/programas: ensambla el MIPS / ARM generado, ejecuta el
+    código máquina (sim_maquina.py) y lo compara con gcc (el RISC-V está en test_riscv.py)
+  - el VHDL es siempre para el procesador "RISC-V con Pipelining", elija la arquitectura que elija
     python3 -m unittest pruebas.test_vhdl -v
 """
 import glob
@@ -14,21 +13,17 @@ import shutil
 import unittest
 
 from compilador import compilar
-from compilador.backends import arm, mips, riscv
+from compilador.backends import arm, mips
 from compilador.ensambladores import arm as ens_arm
 from compilador.ensambladores import mips as ens_mips
 from compilador.ensambladores.riscv import ensamblar
-from pruebas.modelo_segmentado import ModeloSegmentado
-from pruebas.modelo_segmentado_arm import ModeloSegmentadoArm
-from pruebas.modelo_segmentado_mips import ModeloSegmentadoMips
-from pruebas.sim_maquina import SimARM32, SimMIPS32, SimRV32
+from pruebas.sim_maquina import SimARM32, SimMIPS32
 from pruebas.test_programas import _esperado, compilar_tac
 
-# arquitectura -> (backend, ensamblador, simulador de código máquina, modelo segmentado)
+# arquitectura -> (backend, ensamblador, simulador de código máquina)
 ARQ = {
-    "riscv": (riscv, ensamblar, SimRV32, ModeloSegmentado),
-    "mips": (mips, ens_mips.ensamblar, SimMIPS32, ModeloSegmentadoMips),
-    "arm": (arm, ens_arm.ensamblar, SimARM32, ModeloSegmentadoArm),
+    "mips": (mips, ens_mips.ensamblar, SimMIPS32),
+    "arm": (arm, ens_arm.ensamblar, SimARM32),
 }
 
 PROGRAMAS = sorted(glob.glob(os.path.join(os.path.dirname(__file__), "programas", "*.c")))
@@ -62,26 +57,27 @@ class TestVHDL(unittest.TestCase):
                 self.assertEqual(ens_arm.ensamblar(".text\n" + src).texto[0], esperado)
 
     def test_genera_vhdl(self):
-        # Sin importar la arquitectura elegida, el VHDL es el procesador segmentado RISC-V
+        # Sin importar la arquitectura elegida, el VHDL es para el procesador "RISC-V con Pipelining"
         ref = compilar("int main() { return 42; }", "riscv", vhdl=True)["vhdl"]
         for arq in ("riscv", "mips", "arm"):
             with self.subTest(arq=arq):
                 r = compilar("int main() { return 42; }", arq, vhdl=True)
                 self.assertTrue(r["ok"])
-                self.assertIn("package programa_pkg is", r["vhdl"])
-                self.assertIn("entity procesador_riscv is", r["vhdl"])
-                self.assertIn("entity tb_procesador_riscv is", r["vhdl"])
-                self.assertIn("entity unidad_adelantamiento is", r["vhdl"])
-                self.assertIn("entity unidad_riesgos is", r["vhdl"])
-                self.assertNotIn("procesador_mips", r["vhdl"])
-                self.assertNotIn("procesador_arm", r["vhdl"])
+                self.assertIn("configuration cfg_Programa_Compilado", r["vhdl"])
+                self.assertIn("use entity work.Procesador(Structural)", r["vhdl"])
                 self.assertEqual(r["vhdl"], ref)
 
-    def test_vhdl_rechaza_otro_ensamblador(self):
-        from compilador.backends import vhdl
-        from compilador.errores import ErrorCompilacion
-        with self.assertRaises(ErrorCompilacion):
-            vhdl.generar(".text\nsyscall", "mips")
+    def test_arm_y_mips_sin_lugar_en_la_rom(self):
+        # El programa no cabe en la ROM de 1024 palabras: ARM y MIPS compilan con un aviso y sin VHDL
+        ruta = os.path.join(os.path.dirname(__file__), "programas", "13_ciclo_largo.c")
+        with open(ruta, encoding="utf-8") as f:
+            codigo = f.read()
+        for arq in ("mips", "arm"):
+            with self.subTest(arq=arq):
+                r = compilar(codigo, arq, vhdl=True)
+                self.assertTrue(r["ok"])
+                self.assertIsNone(r["vhdl"])
+                self.assertTrue(any("no se generó el VHDL" in a["mensaje"] for a in r["avisos"]))
 
     def test_arm_push_pop_rechazados(self):
         from compilador.errores import ErrorCompilacion
@@ -90,12 +86,11 @@ class TestVHDL(unittest.TestCase):
         self.assertIn("no está soportado", ctx.exception.mensaje)
 
 
-def _crear(ruta, arq, modo):
+def _crear(ruta, arq):
     def prueba(self):
-        backend, ens, sim_maquina, modelo = ARQ[arq]
+        backend, ens, sim_maquina = ARQ[arq]
         img = ens(backend.generar(compilar_tac(ruta)))
-        sim = sim_maquina(img) if modo == "maquina" else modelo(img)
-        self.assertEqual(sim.ejecutar() & 0xFF, _esperado(ruta))
+        self.assertEqual(sim_maquina(img).ejecutar() & 0xFF, _esperado(ruta))
     return prueba
 
 
@@ -103,9 +98,7 @@ if shutil.which("gcc"):
     for _r in PROGRAMAS:
         _b = os.path.splitext(os.path.basename(_r))[0]
         for _arq in ARQ:
-            setattr(TestVHDL, f"test_{_b}_{_arq}_codigo_maquina", _crear(_r, _arq, "maquina"))
-        # El único procesador segmentado que se genera en VHDL es el RISC-V
-        setattr(TestVHDL, f"test_{_b}_riscv_segmentado", _crear(_r, "riscv", "segmentado"))
+            setattr(TestVHDL, f"test_{_b}_{_arq}_codigo_maquina", _crear(_r, _arq))
 
 if __name__ == "__main__":
     unittest.main()

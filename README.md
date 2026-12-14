@@ -1,12 +1,12 @@
 # Compilador de C a ensamblador (versión 4.3)
 
 Compilador de un subconjunto de C a ensamblador de **RISC-V**, **ARM** y **MIPS**, con una página web
-que muestra cada fase y genera en VHDL un procesador RISC-V segmentado de 5 etapas con el programa
-ya cargado.
-
-La versión 4.3 agrega el destino **RV32I** para el procesador del repositorio
+que muestra cada fase y genera el VHDL con el programa ya cargado para el procesador del repositorio
 [RISC-V con Pipelining](https://github.com/adrianarias2005-toexee/RISC-V-con-Pipelining)
-(ver más abajo).
+(RV32I segmentado en 5 etapas).
+
+En la versión 4.3 **todo el compilador es para ese procesador**: el destino RISC-V usa solo las
+instrucciones que tiene, y el VHDL (con cualquier arquitectura) es su ROM y su RAM con el programa.
 
 **Página en línea:** https://sinai-juarez.github.io/Compilador-Lenguaje-C-a-Lenguaje-Ensamblador/
 
@@ -30,22 +30,21 @@ corre dentro del navegador con Pyodide, así que no se necesita ningún servidor
 ## Usar el compilador desde la terminal
 
 ```bash
-python3 main.py ejemplos/prueba1.c                    # RISC-V
+python3 main.py ejemplos/prueba1.c                    # RISC-V (para RISC-V con Pipelining)
 python3 main.py ejemplos/prueba1.c --destino mips     # MIPS
 python3 main.py ejemplos/prueba1.c --destino arm      # ARM
 python3 main.py ejemplos/prueba1.c --hasta tac        # ver solo una fase
-python3 main.py ejemplos/prueba1.c --vhdl             # procesador segmentado en VHDL
-python3 main.py ejemplos/prueba1.c --destino rv32i --vhdl   # para RISC-V con Pipelining
+python3 main.py ejemplos/prueba1.c --vhdl             # ROM, RAM y configuration en VHDL
 ```
 
 Las fases son: análisis léxico, sintáctico y semántico, código intermedio (TAC), generación de
 código y ensamblado a código máquina.
 
-## Destino RV32I: procesador de "RISC-V con Pipelining"
+## El procesador: "RISC-V con Pipelining"
 
 Ese procesador solo tiene instrucciones tipo R, tipo I, `lw`, `sw` y saltos condicionales. No tiene
 `jal`, `jalr`, `lui`, `auipc`, `ecall`, multiplicación, división ni accesos de byte, y su memoria es de
-palabras. Con el destino `rv32i` el compilador traduce usando solo esas instrucciones:
+palabras. Con el destino RISC-V el compilador traduce usando solo esas instrucciones:
 
 | Lo que falta en el procesador | Cómo lo resuelve el compilador |
 |---|---|
@@ -57,32 +56,33 @@ palabras. Con el destino `rv32i` el compilador traduce usando solo esas instrucc
 | `x28` y `x29` son constantes | el código no los usa |
 
 El ensamblador `compilador/ensambladores/rv32i.py` rechaza cualquier otra instrucción. El VHDL
-(`programa_rv32i_pipelining.vhd`) **no modifica ningún archivo de ese procesador**: trae una ROM de
+(`programa_riscv.vhd`) **no modifica ningún archivo de ese procesador**: trae una ROM de
 1024 instrucciones, una RAM de 16 KB, un testbench y la `configuration cfg_Programa_Compilado`, que
 conecta esa ROM y esa RAM a su `Procesador.vhd` (igual que su `tb_Fibonacci`). En Active-HDL:
 
 ```text
-acom -2006 programa_rv32i_pipelining.vhd     (después de su compile.do)
+acom -2006 programa_riscv.vhd     (después de su compile.do)
 asim cfg_Programa_Compilado
 run -all
 ```
 
-El resultado de `main` sale en la consola, en `x10` y en la palabra 0 de la RAM. Para probarlo con su
+El resultado de `main` sale en la consola, en `x10` y en la palabra 0 de la RAM. Con ARM o MIPS, la ROM
+lleva el programa compilado a RISC-V. Para probarlo con su
 `Procesador.vhd` real en GHDL:
 
 ```bash
-RUTA_RISCV_PIPELINE=<repo>/RISCV_Pipeline/RISCV_Pipeline/src python3 -m unittest pruebas.test_rv32i -v
+RUTA_RISCV_PIPELINE=<repo>/RISCV_Pipeline/RISCV_Pipeline/src python3 -m unittest pruebas.test_riscv -v
 ```
 
 ## Qué hay en cada carpeta
 
 | Carpeta | Contenido |
 |---|---|
-| `compilador/` | El compilador en Python, un archivo por fase, más los generadores, ensambladores y plantillas VHDL |
+| `compilador/` | El compilador en Python, un archivo por fase, más los generadores, ensambladores y el generador de VHDL |
 | `main.py` | Programa para usar el compilador desde la terminal |
 | `ejemplos/` | Programas en C de ejemplo |
 | `salida/` | Ensamblador, código máquina y VHDL generados a partir de los ejemplos |
-| `pruebas/` | Pruebas del compilador (se comparan con `gcc` y se simulan en GHDL) |
+| `pruebas/` | Pruebas del compilador (se comparan con `gcc`; el VHDL se puede simular en GHDL con el procesador del repositorio) |
 | `index.html`, `css/`, `js/`, `img/`, `py/` | La página web |
 | `data/` | El compilador y los ejemplos empaquetados para la página |
 | `pruebas_js/` | Pruebas de la página |

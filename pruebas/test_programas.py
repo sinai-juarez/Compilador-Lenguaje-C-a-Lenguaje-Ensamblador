@@ -4,7 +4,8 @@ Pruebas de extremo a extremo de las fases 1-4.
 Para cada programa en pruebas/programas/*.c:
   1. Lo compila con gcc y lo ejecuta (resultado de referencia = código de salida).
   2. Lo pasa por nuestro compilador hasta TAC y lo ejecuta con el intérprete.
-  3. Genera RISC-V, ARM y MIPS y ejecuta cada uno en el simulador de pruebas.
+  3. Genera ARM y MIPS y ejecuta cada uno en el simulador de pruebas
+     (el RISC-V del procesador "RISC-V con Pipelining" se prueba en test_riscv.py).
   4. Compara todos los resultados con el de gcc.
 
 Ejecutar desde Proyecto_Arq:
@@ -21,11 +22,11 @@ from compilador.intermedio import generar_tac
 from compilador.lexer import tokenize
 from compilador.parser import parse
 from compilador.semantico import analizar
-from compilador.backends import arm, mips, riscv
+from compilador.backends import arm, mips
 from pruebas.interprete_tac import Interprete
 from pruebas.simulador import ejecutar
 
-BACKENDS = {"riscv": riscv, "arm": arm, "mips": mips}
+BACKENDS = {"arm": arm, "mips": mips}
 
 DIR = os.path.join(os.path.dirname(__file__), "programas")
 PROGRAMAS = sorted(glob.glob(os.path.join(DIR, "*.c")))
@@ -78,7 +79,7 @@ def _crear_prueba(ruta, destino):
 if shutil.which("gcc"):
     for _ruta in PROGRAMAS:
         _base = os.path.splitext(os.path.basename(_ruta))[0]
-        for _destino in ("tac", "riscv", "arm", "mips"):
+        for _destino in ("tac", "arm", "mips"):
             setattr(TestProgramas, f"test_{_base}_{_destino}", _crear_prueba(_ruta, _destino))
 
 if __name__ == "__main__":

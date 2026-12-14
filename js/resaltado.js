@@ -2,7 +2,6 @@
 // RISC-V y MIPS usan "#"; ARM usa "@" o "//" ("#" en ARM marca un inmediato, p. ej. #5).
 const COMENTARIO = {
   riscv: /^(.*?)(\s*#.*)?$/,
-  rv32i: /^(.*?)(\s*#.*)?$/,
   mips: /^(.*?)(\s*#.*)?$/,
   arm: /^(.*?)(\s*(?:@|\/\/).*)?$/,
 };

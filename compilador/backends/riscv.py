@@ -1,5 +1,6 @@
 """
-FASE 5a: TAC -> ensamblador RISC-V (RV32IM). Se puede probar en RARS.
+Generador RISC-V general (RV32IM). Es la base del destino "riscv" (backends/rv32i.py),
+que cambia lo que el procesador "RISC-V con Pipelining" no tiene (jal, lui, ecall, mul).
 
 Registros usados:
   s0       puntero de marco (fp)

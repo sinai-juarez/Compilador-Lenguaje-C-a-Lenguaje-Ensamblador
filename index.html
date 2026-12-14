@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compilador C a Ensamblador</title>
-  <meta name="description" content="Compila C a RISC-V, ARM o MIPS en el navegador y descarga el procesador segmentado RISC-V en VHDL.">
+  <meta name="description" content="Compila C a RISC-V, ARM o MIPS en el navegador y descarga el VHDL con tu programa para el procesador RISC-V con Pipelining.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23593D23'/%3E%3Cpath d='M16 7l8 9-8 9-8-9z' fill='none' stroke='%23F2C994' stroke-width='2.5'/%3E%3C/svg%3E">
   <meta name="color-scheme" content="light">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="css/estilos.css?v=4.3">
-  <link rel="stylesheet" href="css/workbench.css?v=4.3">
+  <link rel="stylesheet" href="css/estilos.css?v=4.3.1">
+  <link rel="stylesheet" href="css/workbench.css?v=4.3.1">
   <!-- CodeMirror: cada paquete se carga una sola vez ("*" = sus dependencias pasan por este mapa). -->
   <script type="importmap">
   {
@@ -118,7 +118,6 @@
             <button type="button" role="radio" data-destino="riscv">RISC-V</button>
             <button type="button" role="radio" data-destino="arm">ARM</button>
             <button type="button" role="radio" data-destino="mips">MIPS</button>
-            <button type="button" role="radio" data-destino="rv32i" title="RISC-V básico (RV32I) para el procesador del repositorio RISC-V con Pipelining">RV32I</button>
           </div>
           <button type="button" class="ap-btn ap-primario" id="btn-compilar" disabled aria-keyshortcuts="Control+Enter">
             <span class="wb-ico-slot" aria-hidden="true"><svg class="wb-i wb-i-play"><use href="#i-play"/></svg><span class="wb-spinner"></span></span>
@@ -173,7 +172,7 @@
                 <rect class="ap-encapsulado" x="252" y="70" width="126" height="140" rx="12"/>
                 <rect class="ap-dado" x="270" y="88" width="90" height="104" rx="5"/>
                 <text x="315" y="136" class="ap-chip-nombre" id="ilus-arq">RISC-V</text>
-                <text x="315" y="156" class="ap-chip-sub" id="ilus-sub">RV32IM</text>
+                <text x="315" y="156" class="ap-chip-sub" id="ilus-sub">RV32I</text>
                 <text x="315" y="170" class="ap-chip-sub" id="ilus-reg">32 registros</text>
               </g>
             </svg>
@@ -184,7 +183,7 @@
             <div><dt>Ensamblador</dt><dd id="dato-asm" class="ap-mono">programa_riscv.s</dd></div>
             <div><dt>Hardware</dt><dd class="ap-mono" id="dato-vhd">programa_riscv.vhd</dd></div>
           </dl>
-          <p class="ap-nota">Compilar te lleva al paso 2, con el pipeline del compilador y el ensamblador. El paso 3 es el procesador segmentado RISC-V en VHDL con tu programa en la ROM.</p>
+          <p class="ap-nota">Compilar te lleva al paso 2, con el pipeline del compilador y el ensamblador. El paso 3 es el VHDL para el procesador RISC-V con Pipelining, con tu programa en su ROM.</p>
         </aside>
       </main>
     </div>
@@ -252,13 +251,13 @@
       <main class="ap-p3" id="p3-contenido">
         <section class="ap-card ap-hw" aria-labelledby="t-hw">
           <div class="ap-hw-texto">
-            <h2 id="t-hw">Procesador segmentado RISC-V</h2>
-            <p id="desc-hw">5 etapas (IF, ID, EX, MEM, WB) con adelantamiento y detección de riesgos. Tu programa va compilado a RISC-V en la ROM.</p>
+            <h2 id="t-hw">Programa para RISC-V con Pipelining</h2>
+            <p id="desc-hw">Para el procesador del repositorio RISC-V con Pipelining, sin modificarlo: su Procesador.vhd con esta ROM y esta RAM. Con ARM o MIPS, la ROM lleva tu programa compilado a RISC-V. Simula cfg_Programa_Compilado.</p>
             <dl class="ap-meta">
               <div><dt>Archivo</dt><dd class="ap-mono" id="meta-archivo">programa_riscv.vhd</dd></div>
               <div><dt>Líneas</dt><dd class="wb-num" id="meta-lineas">—</dd></div>
               <div><dt>Tamaño</dt><dd class="wb-num" id="meta-kb">—</dd></div>
-              <div><dt>Arquitectura</dt><dd id="meta-arq">RV32IM</dd></div>
+              <div><dt>Arquitectura</dt><dd id="meta-arq">RV32I (RISC-V con Pipelining)</dd></div>
             </dl>
           </div>
           <!-- Ilustración: señales digitales (reloj, bus de datos y escritura) que avanzan en el tiempo -->
@@ -311,7 +310,7 @@
           <div class="ap-card-cab">
             <span class="wb-chip wb-chip-vhdl">VHDL</span>
             <strong class="ap-card-titulo ap-mono" id="titulo-vhdl">programa_riscv.vhd</strong>
-            <span class="ap-card-meta" id="desc-vhdl">Paquetes, procesador, ROM con tu programa y testbench en un solo archivo</span>
+            <span class="ap-card-meta" id="desc-vhdl">ROM con tu programa, RAM con los datos, testbench y configuration en un solo archivo</span>
           </div>
           <div class="salida" id="salida-vhdl">
             <p class="vacio">El VHDL aparece aquí después de compilar.</p>
@@ -320,7 +319,7 @@
       </main>
       <div class="ap-vacio" id="vacio-vhdl" hidden>
         <p class="ap-vacio-titulo">Todavía no hay VHDL</p>
-        <p>Compila un programa en C para generar el procesador con tu programa en la ROM.</p>
+        <p>Compila un programa en C para generar el VHDL con tu programa en la ROM.</p>
         <a class="ap-btn ap-primario" href="#editor"><span aria-hidden="true">←</span> Ir al código C</a>
       </div>
     </div>
@@ -351,10 +350,10 @@
             <div class="heroe-texto">
               <p class="ceja">Universidad Tecnológica de la Mixteca</p>
               <h1 id="t-heroe">Compilador de lenguaje C<br>a lenguaje ensamblador (ARM, RISC-V, MIPS).</h1>
-              <p class="entrada">Un compilador que traduce tu programa a ensamblador de <strong>RISC-V</strong>, <strong>ARM</strong> o <strong>MIPS</strong>, te enseña cada fase del proceso y te entrega el procesador segmentado RISC-V en VHDL con tu programa ya cargado.</p>
+              <p class="entrada">Un compilador que traduce tu programa a ensamblador de <strong>RISC-V</strong>, <strong>ARM</strong> o <strong>MIPS</strong>, te enseña cada fase del proceso y te entrega el VHDL con tu programa ya cargado para el procesador <a href="https://github.com/adrianarias2005-toexee/RISC-V-con-Pipelining" target="_blank" rel="noopener">RISC-V con Pipelining</a>.</p>
               <ul class="puntos">
                 <li>Ve los tokens, el árbol sintáctico, el código intermedio y el código máquina.</li>
-                <li>Procesador RISC-V de 5 etapas (IF, ID, EX, MEM, WB) listo para simular en VHDL, elijas la arquitectura que elijas.</li>
+                <li>ROM y RAM con tu programa para el procesador RISC-V de 5 etapas (IF, ID, EX, MEM, WB) del repositorio, listas para simular en Active-HDL, elijas la arquitectura que elijas.</li>
           
               </ul>
               <div class="heroe-botones">
@@ -364,9 +363,9 @@
             </div>
             <figure class="heroe-figura">
               <a href="img/procesador-riscv.png" target="_blank" rel="noopener" title="Abrir el diagrama en tamaño completo">
-                <img src="img/procesador-riscv.png" width="800" height="595" alt="Diagrama del procesador RISC-V segmentado: PC, memoria de instrucciones, registros IF/ID, ID/EX, EX/MEM y MEM/WB, banco de registros, ALU, memoria de datos, unidad de detección de riesgos y unidad de adelantamiento.">
+                <img src="img/procesador-riscv.png" width="800" height="595" alt="Diagrama del procesador RISC-V con Pipelining (lámina 17 del curso): PC, memoria de instrucciones, registros IF/ID, ID/EX, EX/MEM y MEM/WB, banco de registros, ALU, memoria de datos, unidad de detección de riesgos y unidad de adelantamiento.">
               </a>
-              <figcaption><strong>El procesador para el que compila.</strong> RISC-V segmentado en 5 etapas (IF, ID, EX, MEM, WB) con unidad de detección de riesgos y de adelantamiento. <span class="pie-ampliar">Clic para ampliar.</span></figcaption>
+              <figcaption><strong>El procesador para el que compila.</strong> RISC-V con Pipelining: RV32I en 5 etapas (IF, ID, EX, MEM, WB) con unidad de detección de riesgos y de adelantamiento. <span class="pie-ampliar">Clic para ampliar.</span></figcaption>
             </figure>
           </div>
         </section>
@@ -379,7 +378,7 @@
             <div class="arquitecturas">
               <button type="button" class="arq arq-riscv" data-elegir-destino="riscv">
                 <span class="arq-nombre">RISC-V</span>
-                <span class="arq-desc">Arquitectura abierta y moderna, pensada para enseñar e investigar.</span>
+                <span class="arq-desc">El procesador RISC-V con Pipelining: solo usa las instrucciones que tiene.</span>
                 <code class="arq-codigo">add  a0, a0, a1</code>
                 <span class="arq-datos"><span>32 registros</span><span>programa_riscv.vhd</span></span>
                 <span class="arq-ir">Compilar para RISC-V <span aria-hidden="true">→</span></span>
@@ -399,9 +398,7 @@
                 <span class="arq-ir">Compilar para MIPS <span aria-hidden="true">→</span></span>
               </button>
             </div>
-            <p class="nota-arq">La misma suma en las tres arquitecturas: cambia la sintaxis y el nombre de los registros. El VHDL siempre es el procesador segmentado RISC-V del diagrama.</p>
-            <p class="nota-arq">¿Usas el procesador del repositorio <a href="https://github.com/adrianarias2005-toexee/RISC-V-con-Pipelining" target="_blank" rel="noopener">RISC-V con Pipelining</a>? Elige <strong>RV32I</strong> en el editor: el programa se traduce solo con las instrucciones que ese procesador tiene y el VHDL trae la ROM, la RAM y una <code>configuration</code> para usar su <code>Procesador.vhd</code> sin cambios.</p>
-            <p><button type="button" class="ap-btn ap-sec" data-elegir-destino="rv32i">Compilar para RV32I (RISC-V con Pipelining) <span aria-hidden="true">→</span></button></p>
+            <p class="nota-arq">La misma suma en las tres arquitecturas: cambia la sintaxis y el nombre de los registros. El VHDL siempre es para el procesador del repositorio <a href="https://github.com/adrianarias2005-toexee/RISC-V-con-Pipelining" target="_blank" rel="noopener">RISC-V con Pipelining</a>: trae la ROM, la RAM y una <code>configuration</code> para usar su <code>Procesador.vhd</code> sin cambios. Con ARM o MIPS, la ROM lleva tu programa compilado a RISC-V.</p>
           </div>
         </section>
 
@@ -416,7 +413,7 @@
               <li><span class="etapa-n">Etapa 3</span><h3>Análisis semántico</h3><p>Revisa tipos y ámbitos, y arma la tabla de símbolos.</p><code>semantico.py</code></li>
               <li><span class="etapa-n">Etapa 4</span><h3>Código intermedio</h3><p>Traduce el árbol a código de tres direcciones (TAC).</p><code>intermedio.py</code></li>
               <li><span class="etapa-n">Etapa 5</span><h3>Ensamblador</h3><p>Convierte el TAC en instrucciones de la arquitectura que elegiste.</p><code>backends/</code></li>
-              <li><span class="etapa-n">Etapa 6</span><h3>Código máquina y VHDL</h3><p>Ensambla palabras de 32 bits y las carga en la ROM del procesador segmentado RISC-V.</p><code>vhdl.py</code></li>
+              <li><span class="etapa-n">Etapa 6</span><h3>Código máquina y VHDL</h3><p>Ensambla palabras de 32 bits y las carga en la ROM del procesador RISC-V con Pipelining.</p><code>vhdl.py</code></li>
             </ol>
           </div>
         </section>
@@ -433,28 +430,23 @@
                 <li><code>#define</code> con y sin parámetros</li>
               </ul>
               <p class="lista-no">Todavía no acepta <code>struct</code>, <code>float</code>, <code>malloc</code> ni <code>scanf</code>.</p>
-              <p class="texto-suave">El procesador no tiene pantalla: lo que imprimes con <code>printf</code> se guarda en el arreglo <code>__salida</code>, al inicio de la memoria de datos (0x10010000).</p>
+              <p class="texto-suave">El procesador no tiene pantalla: lo que imprimes con <code>printf</code> se guarda en el arreglo <code>__salida</code>, al inicio de la memoria de datos.</p>
             </div>
             <div>
               <h2>Probar el VHDL</h2>
-              <p class="texto-suave">Descarga el archivo <code>.vhd</code> desde el editor y simúlalo con GHDL:</p>
-<pre class="comandos">ghdl -a --std=08 programa_riscv.vhd
-ghdl -e --std=08 tb_procesador_riscv
-ghdl -r --std=08 tb_procesador_riscv --wave=ondas.ghw</pre>
-              <p class="texto-suave">El VHDL es siempre el procesador segmentado RISC-V: aunque elijas ARM o MIPS, la ROM lleva tu programa compilado a RISC-V. Al terminar, el resultado de <code>main</code> queda en <code>a0</code>.</p>
-              <h2>Usarlo en el procesador de RISC-V con Pipelining</h2>
-              <p class="texto-suave">Con el destino <strong>RV32I</strong> se descarga <code>programa_rv32i_pipelining.vhd</code>. Ese procesador no tiene <code>jal</code>, <code>jalr</code>, <code>lui</code>, <code>ecall</code>, multiplicación ni bytes, así que el compilador hace las llamadas con <code>beq</code> y una tabla de regreso, multiplica y divide con sumas y corrimientos, y lee los <code>char</code> con <code>lw</code>. Agrega el archivo a su diseño, compílalo después de su <code>compile.do</code> y simula:</p>
-<pre class="comandos">acom -2006 programa_rv32i_pipelining.vhd
+              <p class="texto-suave">Descarga <code>programa_riscv.vhd</code> desde el editor. Es para el procesador del repositorio <a href="https://github.com/adrianarias2005-toexee/RISC-V-con-Pipelining" target="_blank" rel="noopener">RISC-V con Pipelining</a>. Ese procesador no tiene <code>jal</code>, <code>jalr</code>, <code>lui</code>, <code>ecall</code>, multiplicación ni bytes, así que el compilador hace las llamadas con <code>beq</code> y una tabla de regreso, multiplica y divide con sumas y corrimientos, y lee los <code>char</code> con <code>lw</code>. Agrega el archivo a su diseño en Active-HDL, compílalo después de su <code>compile.do</code> y simula:</p>
+<pre class="comandos">acom -2006 programa_riscv.vhd
 asim cfg_Programa_Compilado
 run -all</pre>
-              <p class="texto-suave">El resultado de <code>main</code> sale en la consola y queda en <code>x10</code> y en la palabra 0 de la RAM. La ROM crece a 1024 instrucciones y la RAM a 16 KB; el resto de su procesador no cambia.</p>
-              <h2>Probar el ensamblador de ARM y MIPS</h2>
-              <p class="texto-suave">El ensamblador de ARM y MIPS sale completo (secciones <code>.data</code> y <code>.text</code>, punto de entrada <code>_start</code> y fin del programa), así que puedes pegarlo tal cual en un emulador en línea:</p>
+              <p class="texto-suave">El resultado de <code>main</code> sale en la consola y queda en <code>x10</code> y en la palabra 0 de la RAM. La ROM crece a 1024 instrucciones y la RAM a 16 KB; el resto de su procesador no cambia. Aunque elijas ARM o MIPS, la ROM lleva tu programa compilado a RISC-V.</p>
+              <h2>Probar el ensamblador en un emulador</h2>
+              <p class="texto-suave">El ensamblador de las tres arquitecturas sale completo (secciones <code>.data</code> y <code>.text</code>, punto de entrada <code>_start</code> y fin del programa), así que puedes pegarlo tal cual en un emulador en línea:</p>
               <ul class="lista-si">
                 <li><a href="https://cpulator.01xz.net/?sys=arm" target="_blank" rel="noopener">CPUlator ARMv7</a>: al terminar, el resultado de <code>main</code> queda en <code>r0</code>.</li>
                 <li><a href="https://cpulator.01xz.net/?sys=mipsr5-spim" target="_blank" rel="noopener">CPUlator MIPS32 (SPIM)</a>: el resultado de <code>main</code> se imprime en la consola. También corre en MARS y QtSpim.</li>
+                <li><a href="https://cpulator.01xz.net/?sys=rv32-spim" target="_blank" rel="noopener">CPUlator RISC-V RV32 (SPIM)</a>: el resultado de <code>main</code> se imprime en la consola. También corre en RARS.</li>
               </ul>
-              <p class="texto-suave">En el editor, el botón <strong>▶ Emular</strong> copia el ensamblador y abre el emulador; ahí pégalo y presiona <em>Compile and Load</em> (F5) y luego <em>Continue</em> (F3).</p>
+              <p class="texto-suave">En el editor, el botón <strong>▶ Emular</strong> copia el ensamblador y abre el emulador. En RISC-V solo cambia el final del programa al copiarlo: en vez de guardar el resultado en la RAM, lo imprime; ahí pégalo y presiona <em>Compile and Load</em> (F5) y luego <em>Continue</em> (F3).</p>
             </div>
           </div>
         </section>
@@ -561,6 +553,6 @@ run -all</pre>
     }
   </script>
   <input type="file" id="abrir-archivo" accept=".c,.h" hidden>
-  <script type="module" src="js/app.js?v=4.3"></script>
+  <script type="module" src="js/app.js?v=4.3.1"></script>
 </body>
 </html>

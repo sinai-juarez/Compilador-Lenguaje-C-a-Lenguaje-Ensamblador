@@ -1,5 +1,7 @@
 """
-Ensamblador RISC-V (RV32IM): texto -> código máquina.
+Ensamblador RISC-V general (RV32IM): texto -> código máquina.
+Es la base del ensamblador del destino "riscv" (ensambladores/rv32i.py), que solo
+acepta las instrucciones del procesador "RISC-V con Pipelining".
 
 Formatos de instrucción (32 bits):
   R  | funct7 | rs2 | rs1 | funct3 | rd          | opcode |   add, sub, mul...

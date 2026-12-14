@@ -2,13 +2,12 @@
 Programa principal: conecta las fases en orden.
 
 Uso:
-    python3 main.py ejemplos/prueba1.c                    # RISC-V en pantalla
+    python3 main.py ejemplos/prueba1.c                    # RISC-V (procesador "RISC-V con Pipelining")
     python3 main.py ejemplos/prueba1.c --destino mips     # MIPS en pantalla
     python3 main.py ejemplos/prueba1.c --hasta tac        # ver solo una fase
     python3 main.py ejemplos/prueba1.c --todos            # guarda .s/.asm de las 3 en salida/
     python3 main.py ejemplos/prueba1.c --destino arm -o salida/prog_arm.s
-    python3 main.py ejemplos/prueba1.c --vhdl             # RISC-V -> procesador segmentado VHDL
-    python3 main.py ejemplos/prueba1.c --destino rv32i --vhdl   # para el procesador de "RISC-V con Pipelining"
+    python3 main.py ejemplos/prueba1.c --vhdl             # ROM, RAM y configuration para ese procesador
 
 Fases para --hasta: lexer, parser, semantico, tac, codigo
 """
@@ -41,7 +40,8 @@ def main():
     ap.add_argument("--todos", action="store_true",
                     help="generar las tres arquitecturas en la carpeta salida/")
     ap.add_argument("--vhdl", action="store_true",
-                    help="generar el VHDL del procesador segmentado RISC-V con el programa en su ROM (salida/)")
+                    help="generar el VHDL (ROM, RAM y configuration) para el procesador "
+                         "'RISC-V con Pipelining' con el programa en su ROM (salida/)")
     args = ap.parse_args()
     if args.archivo == EJEMPLO:
         print(f"(sin archivo: se compila {os.path.relpath(EJEMPLO, DIR_PROYECTO)})", file=sys.stderr)
@@ -92,7 +92,7 @@ def main():
 
         asm = generador(args.destino)(tac)
 
-        # Fase 6: ensamblador -> código máquina -> VHDL del procesador segmentado RISC-V
+        # Fase 6: ensamblador -> código máquina -> VHDL para el procesador "RISC-V con Pipelining"
         if args.vhdl:
             from compilador.backends import vhdl
             base = os.path.splitext(os.path.basename(args.archivo))[0]
@@ -101,16 +101,11 @@ def main():
                 f"{base}_{args.destino}{EXTENSION[args.destino]}": asm,
                 f"{base}_{args.destino}_maquina.txt": vhdl.listado(asm, args.destino),
             }
-            if args.destino == "rv32i":
-                # ROM, RAM y configuration para el procesador de "RISC-V con Pipelining"
-                from compilador.backends import vhdl_repo
-                rutas[f"{base}_rv32i_pipelining.vhd"] = vhdl_repo.generar(asm)
-            else:
-                asm_riscv = asm if args.destino == "riscv" else generador("riscv")(tac)
-                if args.destino != "riscv":
-                    print("aviso: el VHDL es del procesador segmentado RISC-V; "
-                          "la ROM lleva el programa compilado a RISC-V", file=sys.stderr)
-                rutas[f"{base}_riscv.vhd"] = vhdl.generar(asm_riscv, "riscv")
+            asm_riscv = asm if args.destino == "riscv" else generador("riscv")(tac)
+            if args.destino != "riscv":
+                print("aviso: el VHDL es del procesador 'RISC-V con Pipelining'; "
+                      "la ROM lleva el programa compilado a RISC-V", file=sys.stderr)
+            rutas[f"{base}_riscv.vhd"] = vhdl.generar(asm_riscv)
             for nombre, contenido in rutas.items():
                 ruta = os.path.join(DIR_SALIDA, nombre)
                 with open(ruta, "w", encoding="utf-8") as f:

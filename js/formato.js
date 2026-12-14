@@ -1,11 +1,11 @@
 // Funciones de formato sin DOM (se prueban con node --test).
-export const EXTENSION = { riscv: ".s", arm: ".s", mips: ".asm", rv32i: ".s" };
+export const EXTENSION = { riscv: ".s", arm: ".s", mips: ".asm" };
 export const TAMANO_MAXIMO = 200000;
 
-// El VHDL es el procesador segmentado RISC-V (para RISC-V, ARM y MIPS). Con "rv32i" es la ROM, la RAM
-// y la configuration para el procesador del repositorio "RISC-V con Pipelining".
+// El VHDL (para RISC-V, ARM y MIPS) es la ROM, la RAM y la configuration para el procesador del
+// repositorio "RISC-V con Pipelining"; con ARM y MIPS lleva el programa compilado a RISC-V.
 export function nombreDescarga(destino, tipo) {
-  if (tipo === "vhd") return destino === "rv32i" ? "programa_rv32i_pipelining.vhd" : "programa_riscv.vhd";
+  if (tipo === "vhd") return "programa_riscv.vhd";
   return `programa_${destino}${EXTENSION[destino]}`;
 }
 

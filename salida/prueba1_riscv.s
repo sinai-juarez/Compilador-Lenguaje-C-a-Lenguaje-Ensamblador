@@ -1,12 +1,17 @@
-    # Generado por el compilador C -> RISC-V (RV32IM)
-    # Se puede ejecutar en RARS: el resultado de main queda en a0 y es el código de salida
+    # Generado por el compilador C -> RISC-V (RV32I sin jal, jalr, lui, ecall ni mul/div)
+    # Para el procesador segmentado del repositorio 'RISC-V con Pipelining'.
+    # Al terminar, el resultado de main queda en a0 (x10) y en la palabra 0 de la RAM.
 
     .text
     .globl _start
 _start:
-    call main
-    li a7, 93            # exit(a0)
-    ecall
+    li sp, 16384          # pila: final de la RAM (16 KB)
+    addi ra, zero, 0       # llamada número 0
+    beq zero, zero, main
+_ret_0:
+    sw a0, 0(zero)        # resultado de main -> palabra 0 de la RAM
+_fin:
+    beq zero, zero, _fin  # fin del programa: se queda aquí
 
     # ---------- función suma ----------
     .globl suma
@@ -32,7 +37,7 @@ _fin_suma:
     lw ra, 4(sp)
     lw s0, 0(sp)
     addi sp, sp, 8
-    ret
+    beq zero, zero, _regreso_suma
 
     # ---------- función main ----------
     .globl main
@@ -66,7 +71,9 @@ main:
     # t4 = call suma(t2, t3)
     lw a0, -24(s0)
     lw a1, -28(s0)
-    call suma
+    addi ra, zero, 1       # llamada número 1
+    beq zero, zero, suma
+_ret_1:
     sw a0, -32(s0)
     # x = t4
     lw t0, -32(s0)
@@ -79,4 +86,10 @@ _fin_main:
     lw ra, 4(sp)
     lw s0, 0(sp)
     addi sp, sp, 8
-    ret
+    beq zero, zero, _regreso_main
+
+    # ---------- tablas de regreso (en lugar de jalr) ----------
+_regreso_suma:
+    beq zero, zero, _ret_1
+_regreso_main:
+    beq zero, zero, _ret_0

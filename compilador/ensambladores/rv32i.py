@@ -1,5 +1,5 @@
 """
-Ensamblador para el procesador RV32I BÁSICO del repositorio "RISC-V con Pipelining"
+Ensamblador del destino "riscv": procesador RV32I del repositorio "RISC-V con Pipelining"
 (github.com/adrianarias2005-toexee/RISC-V-con-Pipelining).
 
 Ese procesador solo decodifica 5 opcodes:
@@ -59,7 +59,7 @@ def pasos_constante(v):
 
 
 class EnsambladorRV32I(EnsambladorRiscV):
-    arquitectura = "rv32i"
+    arquitectura = "riscv"
     BASE_DATOS = BASE_DATOS
 
     def __init__(self):
@@ -69,7 +69,7 @@ class EnsambladorRV32I(EnsambladorRiscV):
         self.revisado = False
 
     def no_existe(self, m, ln):
-        self.error(f"la instrucción '{m}' no existe en el procesador RV32I básico "
+        self.error(f"la instrucción '{m}' no existe en el procesador RISC-V con Pipelining "
                    f"(solo tipo R, tipo I, lw/sw y saltos condicionales)", ln)
 
     # ----- 1ª pasada -----
@@ -116,7 +116,7 @@ class EnsambladorRV32I(EnsambladorRiscV):
             return super().codificar("beq", ["zero", "zero", o[0]], pc, ln)
         if m in CARGAS or m in ALMACEN:
             if m not in ("lw", "sw"):
-                self.error(f"'{m}' no existe en el procesador RV32I básico: su memoria solo "
+                self.error(f"'{m}' no existe en el procesador RISC-V con Pipelining: su memoria solo "
                            f"lee y escribe palabras completas (lw / sw)", ln)
             return super().codificar(m, o, pc, ln)
         if (m in TIPO_R_BASICO or m in TIPO_I_ALU or m in DESPLAZ_I or m in SALTOS

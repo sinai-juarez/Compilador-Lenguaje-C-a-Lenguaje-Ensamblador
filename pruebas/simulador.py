@@ -1,5 +1,6 @@
 """
-Simulador mínimo de ensamblador para pruebas (RISC-V, MIPS y ARM).
+Simulador mínimo de ensamblador para pruebas (MIPS y ARM; el RISC-V del procesador
+"RISC-V con Pipelining" se prueba con su código máquina en sim_riscv.py).
 
 Solo implementa las instrucciones y directivas que genera nuestro compilador.
 Sirve para comprobar automáticamente el ensamblador generado sin depender
@@ -151,90 +152,6 @@ class Simulador:
             r = self.paso(mnem, ops)
             if r is not None:
                 return r
-
-
-# ====================================================================
-class SimRiscV(Simulador):
-    comentario = "#"
-    ALIAS = {"zero": "x0", "ra": "x1", "sp": "x2", "s0": "x8", "fp": "x8"}
-
-    def iniciar_registros(self):
-        self.regs = {"x0": 0}
-        self.regs["x2"] = TOPE_PILA
-
-    def reg(self, n):
-        n = self.ALIAS.get(n, n)
-        return n
-
-    def g(self, n):
-        n = self.reg(n)
-        if n == "x0":
-            return 0
-        return self.regs.get(n, 0)
-
-    def s(self, n, v):
-        n = self.reg(n)
-        if n != "x0":
-            self.regs[n] = w(v)
-
-    def memop(self, op):
-        m = re.match(r"^(-?\d+)\((\w+)\)$", op)
-        return w(self.g(m.group(2)) + int(m.group(1)))
-
-    def paso(self, m, o):
-        g, s = self.g, self.s
-        alu = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "mul": lambda a, b: a * b,
-               "and": lambda a, b: a & b, "or": lambda a, b: a | b, "xor": lambda a, b: a ^ b,
-               "sll": lambda a, b: a << (b & 31), "sra": lambda a, b: a >> (b & 31),
-               "slt": lambda a, b: int(a < b), "div": lambda a, b: div_c(a, b)[0],
-               "rem": lambda a, b: div_c(a, b)[1]}
-        if m in alu:
-            s(o[0], alu[m](g(o[1]), g(o[2])))
-        elif m in ("addi", "andi", "ori", "xori", "slti", "slli", "srai"):
-            base = {"addi": "add", "andi": "and", "ori": "or", "xori": "xor", "slti": "slt",
-                    "slli": "sll", "srai": "sra"}[m]
-            s(o[0], alu[base](g(o[1]), int(o[2])))
-        elif m == "li":
-            s(o[0], int(o[1]))
-        elif m == "la":
-            s(o[0], self.etiquetas[o[1]])
-        elif m == "mv":
-            s(o[0], g(o[1]))
-        elif m == "neg":
-            s(o[0], -g(o[1]))
-        elif m == "not":
-            s(o[0], ~g(o[1]))
-        elif m == "seqz":
-            s(o[0], int(g(o[1]) == 0))
-        elif m == "snez":
-            s(o[0], int(g(o[1]) != 0))
-        elif m == "lw":
-            s(o[0], self.leer(self.memop(o[1]), 4))
-        elif m == "lb":
-            s(o[0], self.leer(self.memop(o[1]), 1))
-        elif m == "sw":
-            self.escribir(self.memop(o[1]), 4, g(o[0]))
-        elif m == "sb":
-            self.escribir(self.memop(o[1]), 1, g(o[0]))
-        elif m == "j":
-            self.pc = self.indice(o[0])
-        elif m == "beqz":
-            if g(o[0]) == 0:
-                self.pc = self.indice(o[1])
-        elif m == "bnez":
-            if g(o[0]) != 0:
-                self.pc = self.indice(o[1])
-        elif m == "call":
-            s("ra", BASE_TEXTO + 4 * self.pc)
-            self.pc = self.indice(o[0])
-        elif m == "ret":
-            self.pc = (g("ra") - BASE_TEXTO) // 4
-        elif m == "ecall":
-            if g("a7") == 93:
-                return g("a0")
-            raise ErrorSim(f"ecall no soportada a7={g('a7')}")
-        else:
-            raise ErrorSim(f"instrucción RISC-V no soportada: {m}")
 
 
 # ====================================================================
@@ -439,7 +356,7 @@ class SimArm(Simulador):
         return None
 
 
-SIMULADORES = {"riscv": SimRiscV, "mips": SimMips, "arm": SimArm}
+SIMULADORES = {"mips": SimMips, "arm": SimArm}
 
 
 def ejecutar(asm: str, destino: str) -> int:

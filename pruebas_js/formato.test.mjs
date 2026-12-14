@@ -3,18 +3,16 @@ import assert from "node:assert/strict";
 import { EXTENSION, nombreDescarga, textoError, filasTokens, validarArchivoC } from "../js/formato.js";
 
 test("EXTENSION por destino", () => {
-  assert.deepEqual(EXTENSION, { riscv: ".s", arm: ".s", mips: ".asm", rv32i: ".s" });
+  assert.deepEqual(EXTENSION, { riscv: ".s", arm: ".s", mips: ".asm" });
 });
 
 test("nombreDescarga", () => {
   assert.equal(nombreDescarga("mips", "asm"), "programa_mips.asm");
   assert.equal(nombreDescarga("riscv", "asm"), "programa_riscv.s");
-  // el VHDL siempre es el procesador segmentado RISC-V
+  // el VHDL siempre es para el procesador de "RISC-V con Pipelining" (ROM, RAM y configuration)
+  assert.equal(nombreDescarga("riscv", "vhd"), "programa_riscv.vhd");
   assert.equal(nombreDescarga("arm", "vhd"), "programa_riscv.vhd");
   assert.equal(nombreDescarga("mips", "vhd"), "programa_riscv.vhd");
-  // RV32I: ROM, RAM y configuration para el procesador de "RISC-V con Pipelining"
-  assert.equal(nombreDescarga("rv32i", "asm"), "programa_rv32i.s");
-  assert.equal(nombreDescarga("rv32i", "vhd"), "programa_rv32i_pipelining.vhd");
 });
 
 test("textoError con línea y columna", () => {

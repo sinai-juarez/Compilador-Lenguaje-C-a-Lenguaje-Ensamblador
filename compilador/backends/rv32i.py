@@ -1,9 +1,10 @@
 """
-FASE 5d: TAC -> ensamblador para el procesador RV32I BÁSICO del repositorio
-"RISC-V con Pipelining" (solo tipo R, tipo I, lw/sw y saltos condicionales).
+FASE 5a: TAC -> ensamblador RISC-V para el procesador del repositorio
+"RISC-V con Pipelining" (RV32I: solo tipo R, tipo I, lw/sw y saltos condicionales).
+Es el destino "riscv" del compilador.
 
-Se parte del generador RISC-V normal (mismo marco de pila, mismos registros) y
-solo cambia lo que ese procesador no tiene:
+Se parte del generador RISC-V general de riscv.py (mismo marco de pila, mismos
+registros) y solo cambia lo que ese procesador no tiene:
 
   * Llamadas sin jal/jalr.  Cada llamada tiene un número; antes de saltar a la
     función se deja ese número en ra:
@@ -38,7 +39,7 @@ from compilador.errores import ErrorCompilacion
 
 
 class RV32IBasico(RiscV):
-    nombre = "RISC-V básico (RV32I)"
+    nombre = "RISC-V (RV32I)"
 
     def __init__(self, tac):
         super().__init__(tac)
@@ -46,7 +47,7 @@ class RV32IBasico(RiscV):
         self.n_llamadas = 0
 
     def encabezado(self):
-        self.coment("Generado por el compilador C -> RISC-V básico (RV32I sin jal, jalr, lui, ecall ni mul/div)")
+        self.coment("Generado por el compilador C -> RISC-V (RV32I sin jal, jalr, lui, ecall ni mul/div)")
         self.coment("Para el procesador segmentado del repositorio 'RISC-V con Pipelining'.")
         self.coment("Al terminar, el resultado de main queda en a0 (x10) y en la palabra 0 de la RAM.")
         self.emitir()

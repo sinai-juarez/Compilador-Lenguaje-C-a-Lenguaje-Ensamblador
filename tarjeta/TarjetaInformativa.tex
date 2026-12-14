@@ -98,7 +98,7 @@
 {\color{texto2}\fontsize{11}{14}\selectfont
 Este compilador toma programas escritos en una parte del lenguaje C y los convierte en ensamblador
 para RISC-V, ARM o MIPS. Si se le pide, también ensambla el resultado en código máquina y arma un
-archivo VHDL con el programa ya cargado.\par}
+archivo VHDL con el programa ya cargado para el procesador RISC-V con Pipelining.\par}
 
 \seccion{El recorrido de un programa}
 \vspace{2pt}
@@ -148,7 +148,7 @@ archivo VHDL con el programa ya cargado.\par}
 \arrayrulecolor{borde}
 \begin{tabularx}{\linewidth}{@{}>{\bfseries\color{cafe}}l X r@{}}
 \hline
-RISC-V & RV32IM, como en RARS & \texttt{.s}\\\hline
+RISC-V & RV32I del procesador RISC-V con Pipelining & \texttt{.s}\\\hline
 ARM    & ARMv7-A de 32 bits   & \texttt{.s}\\\hline
 MIPS   & MIPS32, como en MARS & \texttt{.asm}\\\hline
 \end{tabularx}
@@ -176,8 +176,8 @@ directiva genera una advertencia.
 se compila con Ctrl+Enter.}\hfill
 \uso{3}{Revisar}{Cada etapa se abre con un clic: tokens, árbol, TAC o código máquina. El ensamblador se puede
 copiar o descargar.}\hfill
-\uso{4}{Simular}{El VHDL se pega en Active-HDL, se compila con F11, se elige \texttt{tb\_procesador\_riscv} como
-Top-Level y se corre \texttt{run -all}.}
+\uso{4}{Simular}{El VHDL se agrega al diseño del procesador RISC-V con Pipelining en Active-HDL, se compila
+después de su \texttt{compile.do}, se simula \texttt{cfg\_Programa\_Compilado} y se corre \texttt{run -all}.}
 
 \newpage
 % =============================================================================================
@@ -212,8 +212,9 @@ iniciales y puede sacar un listado con la dirección, el código máquina y la i
 línea está mal escrita, el error dice cuál es.
 
 \seccion{El archivo VHDL}
-Con la opción VHDL activada, el programa ya ensamblado se coloca en la memoria de instrucciones, junto con
-los datos iniciales, los módulos del procesador y un banco de pruebas, todo en un mismo archivo.
+Con la opción VHDL activada, el programa ya ensamblado en RISC-V (también si se eligió ARM o MIPS) se
+coloca en una ROM y sus datos en una RAM para el procesador RISC-V con Pipelining, junto con un banco de
+pruebas y una \texttt{configuration} que los conecta a su \texttt{Procesador.vhd} sin modificarlo.
 
 \texttt{printf}, \texttt{putchar} y \texttt{puts} no escriben en una pantalla: los valores se guardan en el
 arreglo \texttt{\_\_salida}, de 256 posiciones, y \texttt{\_\_n\_salida} lleva la cuenta. El texto del

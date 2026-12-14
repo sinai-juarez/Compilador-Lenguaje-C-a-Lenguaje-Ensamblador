@@ -1,6 +1,6 @@
 """
-Simulador del procesador RV32I BÁSICO del repositorio "RISC-V con Pipelining",
-para probar el destino "rv32i" sin Active-HDL. Imita lo que hace ese procesador:
+Simulador del procesador RV32I del repositorio "RISC-V con Pipelining",
+para probar el destino "riscv" sin Active-HDL. Imita lo que hace ese procesador:
   - solo decodifica tipo R (sin extensión M), tipo I, lw, sw y saltos condicionales;
     cualquier otra instrucción es un error (así se comprueba que el código cabe en él)
   - memoria de datos de palabras: índice = dirección(13 downto 2), ignora los 2 bits bajos
@@ -16,14 +16,14 @@ REGS_INICIALES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 
 X28, X29 = w(0xDEADBEEF), w(0xCAFEBABE)
 
 
-class ErrorRV32I(Exception):
+class ErrorRiscV(Exception):
     pass
 
 
-class SimRV32IBasico:
+class SimRiscV:
     def __init__(self, imagen, max_pasos=30_000_000):
         if len(imagen.texto) > PALABRAS_ROM:
-            raise ErrorRV32I("el programa no cabe en la ROM")
+            raise ErrorRiscV("el programa no cabe en la ROM")
         self.rom = imagen.texto
         self.ram = [0] * PALABRAS_RAM
         datos = bytes(imagen.datos) + bytes((-len(imagen.datos)) % 4)
@@ -39,7 +39,7 @@ class SimRV32IBasico:
         while True:
             self.instrucciones += 1
             if self.instrucciones > self.max_pasos:
-                raise ErrorRV32I("demasiadas instrucciones")
+                raise ErrorRiscV("demasiadas instrucciones")
             ins = self.rom[self.pc >> 2] if (self.pc >> 2) < len(self.rom) else 0x13
             opc, rd, f3 = ins & 0x7F, (ins >> 7) & 31, (ins >> 12) & 7
             rs1, rs2, f7 = (ins >> 15) & 31, (ins >> 20) & 31, ins >> 25
@@ -49,7 +49,7 @@ class SimRV32IBasico:
             if opc in (0b0110011, 0b0010011):
                 if opc == 0b0110011:
                     if f7 not in (0, 0x20):
-                        raise ErrorRV32I(f"instrucción no soportada 0x{ins:08x} en 0x{self.pc:x}")
+                        raise ErrorRiscV(f"instrucción no soportada 0x{ins:08x} en 0x{self.pc:x}")
                     op2, resta = b, f7 == 0x20
                 else:
                     op2, resta = sext(ins >> 20, 12), False
@@ -77,7 +77,7 @@ class SimRV32IBasico:
                         return x[10]            # fin: beq x0, x0, fin
                     sig = self.pc + imm
             else:
-                raise ErrorRV32I(f"instrucción no soportada 0x{ins:08x} en 0x{self.pc:x}")
+                raise ErrorRiscV(f"instrucción no soportada 0x{ins:08x} en 0x{self.pc:x}")
             if res is not None and rd:
                 x[rd] = w(res)
             x[28], x[29] = X28, X29

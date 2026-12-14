@@ -7,6 +7,8 @@ import unittest
 
 from compilador import compilar
 from compilador.errores import ErrorCompilacion
+from compilador.ensambladores.rv32i import ensamblar
+from pruebas.sim_riscv import SimRiscV
 from pruebas.simulador import SIMULADORES
 
 CODIGO = r'''
@@ -38,6 +40,17 @@ class TestSalida(unittest.TestCase):
                 n = sim.leer(sim.etiquetas["__n_salida"], 4)
                 self.assertEqual(n, len(ESPERADO))
                 self.assertEqual([sim.leer(base + 4 * k, 4) for k in range(n)], ESPERADO)
+
+    def test_valores_en_memoria_riscv(self):
+        # RISC-V: se ejecuta el código máquina como lo haría el procesador "RISC-V con Pipelining"
+        r = compilar(CODIGO, "riscv")
+        self.assertTrue(r["ok"], r["error"])
+        img = ensamblar(r["ensamblador"])
+        sim = SimRiscV(img)
+        sim.ejecutar()
+        base, n = img.simbolos["__salida"] // 4, sim.ram[img.simbolos["__n_salida"] // 4]
+        self.assertEqual(n, len(ESPERADO))
+        self.assertEqual(sim.ram[base:base + n], ESPERADO)
 
     def test_sin_printf_no_hay_salida(self):
         r = compilar("int main() { return 3; }", "riscv")

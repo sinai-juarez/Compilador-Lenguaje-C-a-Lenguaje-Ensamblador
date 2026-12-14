@@ -1,4 +1,4 @@
-// v4.3 (v4.2 + destino RV32I para el procesador de "RISC-V con Pipelining") · Tres páginas: 1 código C (#editor) → 2 compilación y ensamblador (#compilado) → 3 VHDL (#vhdl).
+// v4.3 (todo para el procesador de "RISC-V con Pipelining") · Tres páginas: 1 código C (#editor) → 2 compilación y ensamblador (#compilado) → 3 VHDL (#vhdl).
 // La lógica de compilación, el worker de Pyodide y los IDs que usan los demás módulos vienen de la v4.0.
 // El último resultado se guarda en sessionStorage: recargar o ir y volver con el historial no lo pierde.
 import { crearCompilador } from "./compilador-cliente.js";
@@ -9,16 +9,15 @@ import { normalizarNombre } from "./programas.js";
 import { escapar, resaltarAsm, resaltarVhdl } from "./resaltado.js";
 import { dibujarGrafo } from "./arbol-grafo.js";
 import { iniciarVistas, VISTAS_APP } from "./vistas.js";
-import { EMULADORES, paraEmulador } from "./emulador.js";
+import { EMULADORES, AL_COMPILAR, paraEmulador } from "./emulador.js";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-const NOMBRES = { riscv: "RISC-V", arm: "ARM", mips: "MIPS", rv32i: "RISC-V básico" };
+const NOMBRES = { riscv: "RISC-V", arm: "ARM", mips: "MIPS" };
 const ARQ = {
-  riscv: { sub: "RV32IM", registros: 32 },
+  riscv: { sub: "RV32I", registros: 32 },
   arm: { sub: "ARMv7-A", registros: 16 },
   mips: { sub: "MIPS32", registros: 32 },
-  rv32i: { sub: "RISC-V con Pipelining", registros: 32, chip: "RV32I" },
 };
 const sinMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,7 +36,7 @@ const CLAVE_RESULTADO = `${PREF}resultado`;
 
 // ---------- Estado ----------
 const estado = {
-  destino: ["riscv", "arm", "mips", "rv32i"].includes(leerPref("cc.destino")) ? leerPref("cc.destino") : "riscv",
+  destino: ["riscv", "arm", "mips"].includes(leerPref("cc.destino")) ? leerPref("cc.destino") : "riscv",
   pestana: "ensamblador",
   resultado: null,        // última compilación correcta
   codigoCompilado: null,  // el código C de esa compilación (para saber si quedó vieja)
@@ -121,7 +120,7 @@ let tChip;
 function pintarChip(d, animar) {
   const svg = $(".ap-chip");
   const poner = () => {
-    $("#ilus-arq").textContent = ARQ[d].chip ?? NOMBRES[d];
+    $("#ilus-arq").textContent = NOMBRES[d];
     $("#ilus-sub").textContent = ARQ[d].sub;
     $("#ilus-reg").textContent = `${ARQ[d].registros} registros`;
   };
@@ -273,10 +272,19 @@ function pintarAccionesAsm() {
   else enlace.setAttribute("aria-disabled", "true");
 }
 
-// ---------- Página 3: VHDL (siempre el procesador RISC-V con el programa en la ROM) ----------
+// ---------- Página 3: VHDL (siempre para el procesador RISC-V con Pipelining) ----------
 function pintarVhdl() {
   const r = estado.resultado;
   if (!r) return;
+  if (!r.vhdl) {
+    // ARM o MIPS con un programa que, compilado a RISC-V, no cabe en la ROM del procesador
+    const aviso = (r.avisos || []).find((a) => a.mensaje.startsWith("no se generó el VHDL"));
+    const p = document.createElement("p");
+    p.className = "texto-suave";
+    p.textContent = aviso ? `No hay VHDL: ${aviso.mensaje}` : "No hay VHDL para este programa.";
+    $("#salida-vhdl").replaceChildren(p);
+    return;
+  }
   const archivo = nombreDescarga(r.destino, "vhd");
   const lineas = r.vhdl.split("\n").length;
   const kb = new Blob([r.vhdl]).size / 1024;
@@ -284,15 +292,7 @@ function pintarVhdl() {
   $("#meta-archivo").title = archivo;
   $("#meta-lineas").textContent = lineas.toLocaleString("es");
   $("#meta-kb").textContent = `${kb.toFixed(1)} KB`;
-  const repo = r.destino === "rv32i";
-  $("#meta-arq").textContent = repo ? "RV32I (RISC-V con Pipelining)" : "RV32IM";
-  $("#t-hw").textContent = repo ? "Programa para RISC-V con Pipelining" : "Procesador segmentado RISC-V";
-  $("#desc-hw").textContent = repo
-    ? "Para el procesador del repositorio RISC-V con Pipelining, sin modificarlo: su Procesador.vhd con esta ROM y esta RAM. Simula cfg_Programa_Compilado."
-    : "5 etapas (IF, ID, EX, MEM, WB) con adelantamiento y detección de riesgos. Tu programa va compilado a RISC-V en la ROM.";
-  $("#desc-vhdl").textContent = repo
-    ? "ROM con tu programa, RAM con los datos, testbench y configuration en un solo archivo"
-    : "Paquetes, procesador, ROM con tu programa y testbench en un solo archivo";
+  $("#meta-arq").textContent = "RV32I (RISC-V con Pipelining)";
   $("#titulo-vhdl").textContent = archivo;
   const pre = document.createElement("pre");
   pre.className = "vhd";
@@ -425,13 +425,14 @@ export async function compilar() {
   mostrarTransicion(false);
 
   const avisos = (r.avisos || []).map((a) => ({
-    clase: "aviso", texto: `⚠ aviso · línea ${a.linea}: ${a.mensaje}`, linea: a.linea,
+    clase: "aviso", texto: a.linea ? `⚠ aviso · línea ${a.linea}: ${a.mensaje}` : `⚠ aviso: ${a.mensaje}`, linea: a.linea,
   }));
 
   if (r.ok) {
     // ARM y MIPS: el ensamblador queda completo para correrlo en el emulador (encabezado y final
-    // sin svc / syscall 17). El código máquina y el VHDL no cambian.
-    r.ensamblador = paraEmulador(r.ensamblador, r.destino);
+    // sin svc / syscall 17). El código máquina y el VHDL no cambian. RISC-V se muestra
+    // como lo ejecuta su procesador y se prepara al copiarlo con el botón Emular.
+    if (AL_COMPILAR.has(r.destino)) r.ensamblador = paraEmulador(r.ensamblador, r.destino);
     estado.resultado = r;
     estado.codigoCompilado = codigo;
     editor.marcarError(null);
@@ -511,8 +512,9 @@ $("#enlace-emulador").addEventListener("click", (e) => {
     consola([{ clase: "aviso", texto: "Compila primero: el botón Emular copia el ensamblador y abre el emulador." }]);
     return;
   }
-  const nombre = EMULADORES[estado.resultado.destino]?.nombre ?? "el emulador";
-  navigator.clipboard?.writeText(texto).then(() => consola([{
+  const destino = estado.resultado.destino;
+  const nombre = EMULADORES[destino]?.nombre ?? "el emulador";
+  navigator.clipboard?.writeText(paraEmulador(texto, destino)).then(() => consola([{
     clase: "exito",
     texto: `✓ Ensamblador copiado. En ${nombre}: borra el ejemplo, pega (Ctrl+V), Compile and Load (F5) y Continue (F3).`,
   }])).catch(() => consola([{

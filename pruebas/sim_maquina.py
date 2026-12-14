@@ -1,11 +1,9 @@
 """
-Simulador de CÓDIGO MÁQUINA (palabras de 32 bits) para pruebas.
-
-Decodifica las instrucciones igual que lo hará el procesador en VHDL y usa
-el mismo mapa de memoria:
+Simulador de CÓDIGO MÁQUINA (palabras de 32 bits) de MIPS y ARM, para comprobar sus
+ensambladores (el RISC-V se prueba en sim_riscv.py, que imita al procesador del git):
   - memoria de instrucciones: palabra = texto[pc / 4]
   - memoria de datos: RAM de 64 KB; solo se usan los 16 bits bajos de la dirección
-  - la ejecución termina con ecall; el resultado es a0 (x10)
+  - la ejecución termina con syscall (MIPS) o svc (ARM)
 """
 import struct
 
@@ -33,6 +31,7 @@ def ram_inicial(imagen):
     return ram
 
 
+# RV32IM general: ya no es un destino, pero MIPS y ARM reusan su acceso a memoria.
 class SimRV32:
     def __init__(self, imagen, max_pasos=30_000_000):
         self.texto = imagen.texto

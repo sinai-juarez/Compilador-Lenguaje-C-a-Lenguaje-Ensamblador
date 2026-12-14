@@ -1,15 +1,15 @@
 """
-Pruebas del destino "rv32i" (procesador RV32I básico del repositorio "RISC-V con Pipelining").
+Pruebas del destino "riscv" (procesador RV32I del repositorio "RISC-V con Pipelining").
 
 Para cada programa de pruebas/programas y de ejemplos/:
-  - compila a RISC-V básico y ensambla (el ensamblador rechaza cualquier instrucción
+  - compila a RISC-V y ensambla (el ensamblador rechaza cualquier instrucción
     que ese procesador no tenga)
-  - lo ejecuta en sim_rv32i.py (mismo conjunto de instrucciones, memoria y registros
+  - lo ejecuta en sim_riscv.py (mismo conjunto de instrucciones, memoria y registros
     que ese procesador) y compara con gcc
   - revisa que el VHDL tenga la ROM, la RAM, el testbench y la configuration
 Si la variable RUTA_RISCV_PIPELINE apunta a la carpeta src/ de ese repositorio y hay GHDL,
 también simula el VHDL con su Procesador.vhd real.
-    python3 -m unittest pruebas.test_rv32i -v
+    python3 -m unittest pruebas.test_riscv -v
 """
 import glob
 import os
@@ -22,7 +22,7 @@ import unittest
 from compilador import compilar
 from compilador.ensambladores.rv32i import ensamblar, pasos_constante
 from compilador.errores import ErrorCompilacion
-from pruebas.sim_rv32i import SimRV32IBasico
+from pruebas.sim_riscv import SimRiscV
 from pruebas.test_programas import _esperado
 
 AQUI = os.path.dirname(__file__)
@@ -53,14 +53,14 @@ def leer(ruta):
 
 
 def ejecutar(ruta):
-    r = compilar(leer(ruta), "rv32i", vhdl=True)
+    r = compilar(leer(ruta), "riscv", vhdl=True)
     if not r["ok"]:
         raise AssertionError(r["error"]["texto"])
     img = ensamblar(r["ensamblador"])
-    return r, img, SimRV32IBasico(img).ejecutar()
+    return r, img, SimRiscV(img).ejecutar()
 
 
-class TestRV32I(unittest.TestCase):
+class TestRiscV(unittest.TestCase):
     def test_constantes_sin_lui(self):
         for v in (0, 5, -1, 2047, -2048, 2048, 16384, 100000, -5000, 0x10010000, -2**31, 2**31 - 1, 0x7FF7FF):
             r = 0
@@ -78,7 +78,7 @@ class TestRV32I(unittest.TestCase):
             ensamblar(".text\n" + "addi t0, t0, 1\n" * 1025)
 
     def test_vhdl(self):
-        r = compilar("int main(){ return 42; }", "rv32i", vhdl=True)
+        r = compilar("int main(){ return 42; }", "riscv", vhdl=True)
         self.assertTrue(r["ok"])
         for parte in ("package Programa_Compilado_pkg", "entity ROM_Programa", "entity RAM_Programa",
                       "entity tb_Programa_Compilado", "configuration cfg_Programa_Compilado",
@@ -91,7 +91,7 @@ class TestRV32I(unittest.TestCase):
 def _crear(ruta):
     def prueba(self):
         if os.path.splitext(os.path.basename(ruta))[0] in NO_CABEN:
-            r = compilar(leer(ruta), "rv32i", vhdl=True)
+            r = compilar(leer(ruta), "riscv", vhdl=True)
             self.assertFalse(r["ok"])
             self.assertIn("la ROM del procesador tiene 1024", r["error"]["mensaje"])
             return
@@ -105,7 +105,7 @@ def _crear(ruta):
 if shutil.which("gcc"):
     for _r in PROGRAMAS + EJEMPLOS:
         _b = os.path.splitext(os.path.basename(_r))[0]
-        setattr(TestRV32I, f"test_{_b}", _crear(_r))
+        setattr(TestRiscV, f"test_{_b}", _crear(_r))
 
 
 REPO = os.environ.get("RUTA_RISCV_PIPELINE")
@@ -115,7 +115,7 @@ REPO = os.environ.get("RUTA_RISCV_PIPELINE")
                      "define RUTA_RISCV_PIPELINE=<repo>/RISCV_Pipeline/RISCV_Pipeline/src para simular su VHDL")
 class TestProcesadorDelRepositorio(unittest.TestCase):
     def simular(self, ruta):
-        r = compilar(leer(ruta), "rv32i", vhdl=True)
+        r = compilar(leer(ruta), "riscv", vhdl=True)
         with tempfile.TemporaryDirectory() as d:
             for f in ARCHIVOS_REPO:
                 subprocess.run(["ghdl", "-a", "--std=93c", "-fsynopsys", f"--workdir={d}",
