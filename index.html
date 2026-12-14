@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compilador C a Ensamblador</title>
+  <meta name="description" content="Compila C a RISC-V, ARM o MIPS en el navegador y descarga el procesador segmentado RISC-V en VHDL.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23593D23'/%3E%3Cpath d='M16 7l8 9-8 9-8-9z' fill='none' stroke='%23F2C994' stroke-width='2.5'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="light">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/estilos.css?v=4.2.3">
+  <link rel="stylesheet" href="css/workbench.css?v=4.2.3">
+  <!-- CodeMirror: cada paquete se carga una sola vez ("*" = sus dependencias pasan por este mapa). -->
+  <script type="importmap">
+  {
+    "imports": {
+      "codemirror": "https://esm.sh/*codemirror@6.0.2",
+      "@codemirror/state": "https://esm.sh/*@codemirror/state@6.7.6",
+      "@codemirror/view": "https://esm.sh/*@codemirror/view@6.43.15",
+      "@codemirror/language": "https://esm.sh/*@codemirror/language@6.13.1",
+      "@codemirror/autocomplete": "https://esm.sh/*@codemirror/autocomplete@6.20.4",
+      "@codemirror/lint": "https://esm.sh/*@codemirror/lint@6.9.7",
+      "@codemirror/search": "https://esm.sh/*@codemirror/search@6.7.2",
+      "@codemirror/commands": "https://esm.sh/*@codemirror/commands@6.11.1",
+      "@codemirror/streamparser": "https://esm.sh/*@codemirror/streamparser@6.0.0",
+      "@codemirror/lang-cpp": "https://esm.sh/*@codemirror/lang-cpp@6.0.3",
+      "@lezer/common": "https://esm.sh/*@lezer/common@1.5.5",
+      "@lezer/highlight": "https://esm.sh/*@lezer/highlight@1.2.5",
+      "@lezer/lr": "https://esm.sh/*@lezer/lr@1.4.12",
+      "@lezer/cpp": "https://esm.sh/*@lezer/cpp@1.1.6",
+      "@marijn/find-cluster-break": "https://esm.sh/*@marijn/find-cluster-break@1.0.4",
+      "style-mod": "https://esm.sh/*style-mod@4.1.4",
+      "w3c-keyname": "https://esm.sh/*w3c-keyname@2.2.8",
+      "crelt": "https://esm.sh/*crelt@1.0.7"
+    }
+  }
+  </script>
+</head>
+<body data-vista-actual="inicio">
+  <!-- Íconos (trazo 1.75, estilo Lucide): se usan con <svg><use href="#i-…"/></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6.5a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m10 12.5-2 2 2 2"/><path d="m14 12.5 2 2-2 2"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5v14l11-7z" fill="currentColor"/></symbol>
+      <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M10.5 4.5v15"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15H9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+      <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7.5 4.5 4.5L5 16.5"/><path d="M12 17h7"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></symbol>
+      <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 10h4v4h-4z"/><path d="M9.5 2.5v4M14.5 2.5v4M9.5 17.5v4M14.5 17.5v4M2.5 9.5h4M2.5 14.5h4M17.5 9.5h4M17.5 14.5h4"/></symbol>
+    </defs>
+  </svg>
+  <div class="principal">
+    <!-- Navegación del sitio: en Inicio, Ejemplos y Mis programas (el editor tiene su propia cabecera) -->
+    <header class="sitio-nav">
+      <div class="sitio-ancho sitio-nav-fila">
+        <a class="marca" href="#inicio" aria-label="Compilador C, ir al inicio">
+          <span class="logo" aria-hidden="true">◆</span>
+          <span>Compilador C</span>
+        </a>
+        <nav class="sitio-enlaces" aria-label="Secciones">
+          <a href="#inicio" data-vista-nav="inicio">Inicio</a>
+          <a href="#ejemplos" data-vista-nav="ejemplos">Ejemplos <span class="cuenta" id="cuenta-ejemplos"></span></a>
+          <a href="#mis-programas" data-vista-nav="mis-programas">Mis programas <span class="cuenta" id="cuenta-mios"></span></a>
+        </nav>
+        <a class="boton primario boton-nav" href="#editor">Abrir el editor</a>
+      </div>
+    </header>
+
+    <!-- ===== v4.2 · Cabecera de la app (café #593D23) con el flujo de 3 pasos ===== -->
+    <header class="ap-cab" aria-label="Compilador">
+      <a class="ap-marca" href="#inicio" title="Ir a la página de inicio">
+        <svg class="ap-logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 9h6v6H9z"/><path d="M9 2.5v2.5M15 2.5v2.5M9 19v2.5M15 19v2.5M2.5 9h2.5M2.5 15h2.5M19 9h2.5M19 15h2.5"/></svg>
+        <span>Compilador C</span>
+      </a>
+      <nav class="ap-pasos" aria-label="Flujo de compilación">
+        <a class="ap-paso" href="#editor" data-paso="editor"><b>1</b><span>Código C</span></a>
+        <span class="ap-paso-linea" aria-hidden="true"></span>
+        <a class="ap-paso" href="#compilado" data-paso="compilado"><b>2</b><span>Compilación</span></a>
+        <span class="ap-paso-linea" aria-hidden="true"></span>
+        <a class="ap-paso" href="#vhdl" data-paso="vhdl"><b>3</b><span>VHDL</span></a>
+      </nav>
+      <div class="ap-cab-der">
+        <span class="ap-runtime" title="El compilador corre en tu navegador"><span class="wb-led" id="led-runtime" data-estado="cargando" aria-hidden="true"></span>Python 3.12 · Pyodide</span>
+        <span class="wb-badge">v4.3</span>
+      </div>
+    </header>
+
+    <!-- ===== Página 1 · Código fuente C + arquitectura destino ===== -->
+    <div class="vista ap-vista" id="vista-editor" hidden>
+      <div class="ap-sub">
+        <a class="ap-btn ap-sec" href="#inicio"><span aria-hidden="true">←</span> Inicio</a>
+        <span class="ap-sub-sep" aria-hidden="true"></span>
+        <div class="ap-archivo">
+          <svg class="wb-i ap-i-c" aria-hidden="true"><use href="#i-file"/></svg>
+          <input id="nombre-programa" class="ap-nombre" aria-label="Nombre del programa" spellcheck="false" autocomplete="off">
+          <span class="wb-guardado" id="indicador-archivo" data-estado="guardado" title="Guardado en este navegador" aria-label="Guardado en este navegador"></span>
+        </div>
+        <div class="menu" id="menu-programas">
+          <button type="button" class="ap-btn ap-sec" id="btn-programas" aria-haspopup="true" aria-expanded="false">Programas<svg class="wb-i wb-i-chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="menu-lista" id="menu-lista" hidden></div>
+        </div>
+        <div class="ap-sub-der">
+          <div class="wb-seg selector" role="radiogroup" aria-label="Arquitectura destino">
+            <span class="wb-seg-ind" aria-hidden="true"></span>
+            <button type="button" role="radio" data-destino="riscv">RISC-V</button>
+            <button type="button" role="radio" data-destino="arm">ARM</button>
+            <button type="button" role="radio" data-destino="mips">MIPS</button>
+            <button type="button" role="radio" data-destino="rv32i" title="RISC-V básico (RV32I) para el procesador del repositorio RISC-V con Pipelining">RV32I</button>
+          </div>
+          <button type="button" class="ap-btn ap-primario" id="btn-compilar" disabled aria-keyshortcuts="Control+Enter">
+            <span class="wb-ico-slot" aria-hidden="true"><svg class="wb-i wb-i-play"><use href="#i-play"/></svg><span class="wb-spinner"></span></span>
+            <span>Compilar</span><span class="ap-flecha" aria-hidden="true">→</span><kbd class="wb-kbd">Ctrl ↵</kbd>
+          </button>
+        </div>
+      </div>
+
+      <main class="ap-p1">
+        <section class="ap-card ap-editor-card" aria-label="Editor de C">
+          <div class="ap-card-cab">
+            <span class="wb-chip wb-chip-c">C</span>
+            <span class="ap-card-titulo">Código fuente</span>
+            <span class="ap-card-meta"><kbd class="wb-kbd">Ctrl ↵</kbd> compila y pasa al paso 2</span>
+            <div class="wb-acciones">
+              <button type="button" class="ap-btn ap-chico" id="btn-descargar-c"><svg class="wb-i" aria-hidden="true"><use href="#i-download"/></svg>.c</button>
+              <button type="button" class="ap-btn ap-chico" id="btn-guardar-pie" title="Guardar en Mis programas"><svg class="wb-i" aria-hidden="true"><use href="#i-save"/></svg>Guardar</button>
+            </div>
+          </div>
+          <div class="editor" id="editor"></div>
+        </section>
+
+        <aside class="ap-lado" aria-label="Arquitectura destino">
+          <figure class="ap-card ap-ilus" aria-hidden="true">
+            <!-- Ilustración: pulsos que viajan por las pistas desde el nodo C hasta el procesador elegido -->
+            <svg class="ap-chip" viewBox="0 0 400 280" focusable="false">
+              <defs>
+                <pattern id="ap-puntos" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" class="ap-punto"/></pattern>
+              </defs>
+              <rect width="400" height="280" fill="url(#ap-puntos)"/>
+              <g class="ap-pistas">
+                <path d="M96 122 H140 V95 H238"/><path d="M96 131 H175 V115 H238"/><path d="M96 140 H238"/>
+                <path d="M96 149 H175 V165 H238"/><path d="M96 158 H140 V185 H238"/>
+              </g>
+              <g class="ap-pulsos">
+                <path pathLength="100" d="M96 122 H140 V95 H238"/><path pathLength="100" d="M96 131 H175 V115 H238"/><path pathLength="100" d="M96 140 H238"/>
+                <path pathLength="100" d="M96 149 H175 V165 H238"/><path pathLength="100" d="M96 158 H140 V185 H238"/>
+              </g>
+              <g class="ap-vias"><circle cx="140" cy="122" r="3"/><circle cx="175" cy="131" r="3"/><circle cx="175" cy="149" r="3"/><circle cx="140" cy="158" r="3"/><circle cx="140" cy="95" r="3"/><circle cx="175" cy="115" r="3"/><circle cx="175" cy="165" r="3"/><circle cx="140" cy="185" r="3"/></g>
+              <g class="ap-nodo-c">
+                <rect x="24" y="104" width="72" height="72" rx="10"/>
+                <text x="60" y="146" class="ap-nodo-letra">C</text>
+                <text x="60" y="166" class="ap-nodo-sub" id="ilus-archivo">main.c</text>
+              </g>
+              <g class="ap-pines">
+                <rect x="238" y="92" width="14" height="6" rx="1"/><rect x="238" y="112" width="14" height="6" rx="1"/><rect x="238" y="137" width="14" height="6" rx="1"/><rect x="238" y="162" width="14" height="6" rx="1"/><rect x="238" y="182" width="14" height="6" rx="1"/>
+                <rect x="378" y="92" width="14" height="6" rx="1"/><rect x="378" y="112" width="14" height="6" rx="1"/><rect x="378" y="137" width="14" height="6" rx="1"/><rect x="378" y="162" width="14" height="6" rx="1"/><rect x="378" y="182" width="14" height="6" rx="1"/>
+                <rect x="272" y="56" width="6" height="14" rx="1"/><rect x="296" y="56" width="6" height="14" rx="1"/><rect x="320" y="56" width="6" height="14" rx="1"/><rect x="344" y="56" width="6" height="14" rx="1"/>
+                <rect x="272" y="210" width="6" height="14" rx="1"/><rect x="296" y="210" width="6" height="14" rx="1"/><rect x="320" y="210" width="6" height="14" rx="1"/><rect x="344" y="210" width="6" height="14" rx="1"/>
+              </g>
+              <g class="ap-procesador">
+                <rect class="ap-encapsulado" x="252" y="70" width="126" height="140" rx="12"/>
+                <rect class="ap-dado" x="270" y="88" width="90" height="104" rx="5"/>
+                <text x="315" y="136" class="ap-chip-nombre" id="ilus-arq">RISC-V</text>
+                <text x="315" y="156" class="ap-chip-sub" id="ilus-sub">RV32IM</text>
+                <text x="315" y="170" class="ap-chip-sub" id="ilus-reg">32 registros</text>
+              </g>
+            </svg>
+          </figure>
+          <dl class="ap-card ap-datos">
+            <div><dt>Destino</dt><dd id="dato-destino">RISC-V</dd></div>
+            <div><dt>Registros</dt><dd id="dato-registros" class="wb-num">32</dd></div>
+            <div><dt>Ensamblador</dt><dd id="dato-asm" class="ap-mono">programa_riscv.s</dd></div>
+            <div><dt>Hardware</dt><dd class="ap-mono" id="dato-vhd">programa_riscv.vhd</dd></div>
+          </dl>
+          <p class="ap-nota">Compilar te lleva al paso 2, con el pipeline del compilador y el ensamblador. El paso 3 es el procesador segmentado RISC-V en VHDL con tu programa en la ROM.</p>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ===== Página 2 · Compilación completa y código destino (ASM) ===== -->
+    <div class="vista ap-vista" id="vista-compilado" hidden>
+      <div class="ap-sub">
+        <a class="ap-btn ap-sec" href="#inicio"><span aria-hidden="true">←</span> Inicio</a>
+        <a class="ap-btn ap-sec" href="#editor"><span aria-hidden="true">←</span> Editar código C</a>
+        <span class="ap-sub-sep" aria-hidden="true"></span>
+        <span class="ap-destino"><span class="ap-destino-etq">Destino</span><b class="ap-destino-val" id="ind-destino">RISC-V</b></span>
+        <span class="ap-sub-meta wb-num" id="meta-compilacion"></span>
+        <div class="ap-sub-der">
+          <a class="ap-btn ap-primario" href="#vhdl" id="btn-ir-vhdl">Ver código VHDL <span class="ap-flecha" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <main class="ap-p2" id="p2-contenido">
+        <nav class="ap-card ap-pipeline" id="cinta" role="tablist" aria-orientation="vertical" aria-label="Etapas del compilador">
+          <p class="ap-pipeline-titulo">Pipeline del compilador</p>
+          <button type="button" role="tab" data-fase="Léxico" data-vista-fase="tokens" aria-controls="vista-etapa"><span class="ap-paso-n" aria-hidden="true"><b>1</b><svg class="wb-i"><use href="#i-check"/></svg><svg class="wb-i"><use href="#i-x"/></svg></span><span class="ap-etapa-txt"><span>Léxico</span><small>Tokens</small></span></button>
+          <button type="button" role="tab" data-fase="Sintáctico" data-vista-fase="arbol" aria-controls="vista-etapa"><span class="ap-paso-n" aria-hidden="true"><b>2</b><svg class="wb-i"><use href="#i-check"/></svg><svg class="wb-i"><use href="#i-x"/></svg></span><span class="ap-etapa-txt"><span>Sintáctico</span><small>Árbol sintáctico</small></span></button>
+          <button type="button" role="tab" data-fase="Semántico" data-vista-fase="semantico" aria-controls="vista-etapa"><span class="ap-paso-n" aria-hidden="true"><b>3</b><svg class="wb-i"><use href="#i-check"/></svg><svg class="wb-i"><use href="#i-x"/></svg></span><span class="ap-etapa-txt"><span>Semántico</span><small>Árbol con tipos</small></span></button>
+          <button type="button" role="tab" data-fase="TAC" data-vista-fase="tac" aria-controls="vista-etapa"><span class="ap-paso-n" aria-hidden="true"><b>4</b><svg class="wb-i"><use href="#i-check"/></svg><svg class="wb-i"><use href="#i-x"/></svg></span><span class="ap-etapa-txt"><span>TAC</span><small>Código de tres direcciones</small></span></button>
+          <button type="button" role="tab" data-fase="Generación" data-vista-fase="ensamblador" aria-controls="vista-etapa"><span class="ap-paso-n" aria-hidden="true"><b>5</b><svg class="wb-i"><use href="#i-check"/></svg><svg class="wb-i"><use href="#i-x"/></svg></span><span class="ap-etapa-txt"><span>Generación</span><small>Código destino (ASM)</small></span></button>
+          <button type="button" role="tab" data-fase="Ensamblador" data-vista-fase="codigo_maquina" aria-controls="vista-etapa"><span class="ap-paso-n" aria-hidden="true"><b>6</b><svg class="wb-i"><use href="#i-check"/></svg><svg class="wb-i"><use href="#i-x"/></svg></span><span class="ap-etapa-txt"><span>Ensamblador</span><small>Código máquina</small></span></button>
+          <a class="ap-siguiente" href="#vhdl"><span class="ap-paso-n" aria-hidden="true"><b>7</b></span><span class="ap-etapa-txt"><span>VHDL</span><small>Síntesis en el paso 3</small></span><span class="ap-flecha" aria-hidden="true">→</span></a>
+        </nav>
+
+        <section class="ap-card ap-visor" id="vista-etapa" role="tabpanel" aria-labelledby="titulo-fase">
+          <div class="ap-card-cab">
+            <span class="wb-chip wb-chip-asm" id="chip-etapa">ASM</span>
+            <strong class="ap-card-titulo" id="titulo-fase">Ensamblador generado</strong>
+            <span class="ap-card-meta wb-recorta" id="detalle-fase"></span>
+            <div class="wb-acciones">
+              <button type="button" class="ap-btn ap-chico" id="btn-copiar" disabled><svg class="wb-i" aria-hidden="true"><use href="#i-copy"/></svg><span class="wb-dos"><span>Copiar</span><span>Copiado</span></span></button>
+              <button type="button" class="ap-btn ap-chico" id="btn-asm" disabled><svg class="wb-i" aria-hidden="true"><use href="#i-download"/></svg><span id="ext-asm">.s</span></button>
+              <a class="ap-btn ap-chico ap-emular" id="enlace-emulador" href="https://cpulator.01xz.net/" target="_blank" rel="noopener" hidden aria-disabled="true"><svg class="wb-i" aria-hidden="true"><use href="#i-play"/></svg>Emular<svg class="wb-i wb-i-mini" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </div>
+          <div class="salida" id="salida">
+            <p class="vacio">Después de compilar, aquí ves el resultado de cada etapa.</p>
+          </div>
+        </section>
+      </main>
+      <div class="ap-vacio" id="vacio-compilado" hidden>
+        <p class="ap-vacio-titulo">Todavía no hay una compilación</p>
+        <p>Escribe o elige un programa en C y presiona <strong>Compilar</strong>.</p>
+        <a class="ap-btn ap-primario" href="#editor"><span aria-hidden="true">←</span> Ir al código C</a>
+      </div>
+    </div>
+
+    <!-- ===== Página 3 · Síntesis hardware (VHDL) ===== -->
+    <div class="vista ap-vista" id="vista-vhdl" hidden>
+      <div class="ap-sub">
+        <a class="ap-btn ap-sec" href="#inicio"><span aria-hidden="true">←</span> Inicio</a>
+        <a class="ap-btn ap-sec" href="#editor"><span aria-hidden="true">←</span> Código C</a>
+        <a class="ap-btn ap-sec" href="#compilado"><span aria-hidden="true">←</span> Compilador / ASM</a>
+        <div class="ap-sub-der">
+          <button type="button" class="ap-btn ap-sec ap-borde" id="btn-copiar-vhdl" disabled><svg class="wb-i" aria-hidden="true"><use href="#i-copy"/></svg><span class="wb-dos"><span>Copiar VHDL</span><span>Copiado</span></span></button>
+          <button type="button" class="ap-btn ap-primario" id="btn-vhdl" disabled><svg class="wb-i" aria-hidden="true"><use href="#i-download"/></svg>Descargar .vhd</button>
+        </div>
+      </div>
+
+      <main class="ap-p3" id="p3-contenido">
+        <section class="ap-card ap-hw" aria-labelledby="t-hw">
+          <div class="ap-hw-texto">
+            <h2 id="t-hw">Procesador segmentado RISC-V</h2>
+            <p id="desc-hw">5 etapas (IF, ID, EX, MEM, WB) con adelantamiento y detección de riesgos. Tu programa va compilado a RISC-V en la ROM.</p>
+            <dl class="ap-meta">
+              <div><dt>Archivo</dt><dd class="ap-mono" id="meta-archivo">programa_riscv.vhd</dd></div>
+              <div><dt>Líneas</dt><dd class="wb-num" id="meta-lineas">—</dd></div>
+              <div><dt>Tamaño</dt><dd class="wb-num" id="meta-kb">—</dd></div>
+              <div><dt>Arquitectura</dt><dd id="meta-arq">RV32IM</dd></div>
+            </dl>
+          </div>
+          <!-- Ilustración: señales digitales (reloj, bus de datos y escritura) que avanzan en el tiempo -->
+          <div class="ap-ondas" aria-hidden="true">
+            <div class="ap-ondas-etq"><span>CLK</span><span>BUS</span><span>WE</span></div>
+            <div class="ap-ondas-vent">
+          <svg class="ap-ondas-svg" width="1280" height="84" viewBox="0 0 1280 84" aria-hidden="true" focusable="false">
+            <g class="ap-ondas-mov">
+              <path class="ap-clk" d="M0 22 H20 V6 H40 V22 H60 V6 H80 V22 H100 V6 H120 V22 H140 V6 H160 V22 H180 V6 H200 V22 H220 V6 H240 V22 H260 V6 H280 V22 H300 V6 H320 V22 H340 V6 H360 V22 H380 V6 H400 V22 H420 V6 H440 V22 H460 V6 H480 V22 H500 V6 H520 V22 H540 V6 H560 V22 H580 V6 H600 V22 H620 V6 H640 V22 H660 V6 H680 V22 H700 V6 H720 V22 H740 V6 H760 V22 H780 V6 H800 V22 H820 V6 H840 V22 H860 V6 H880 V22 H900 V6 H920 V22 H940 V6 H960 V22 H980 V6 H1000 V22 H1020 V6 H1040 V22 H1060 V6 H1080 V22 H1100 V6 H1120 V22 H1140 V6 H1160 V22 H1180 V6 H1200 V22 H1220 V6 H1240 V22 H1260 V6 H1280 V22"/>
+              <path class="ap-bus" d="M4 36 L76 36 L80 44 L76 52 L4 52 L0 44 Z"/>
+          <text class="ap-bus-txt" x="40" y="47.5">0x00400000</text>
+          <path class="ap-bus" d="M84 36 L156 36 L160 44 L156 52 L84 52 L80 44 Z"/>
+          <text class="ap-bus-txt" x="120" y="47.5">0xFF810113</text>
+          <path class="ap-bus" d="M164 36 L236 36 L240 44 L236 52 L164 52 L160 44 Z"/>
+          <text class="ap-bus-txt" x="200" y="47.5">0x00112623</text>
+          <path class="ap-bus" d="M244 36 L316 36 L320 44 L316 52 L244 52 L240 44 Z"/>
+          <text class="ap-bus-txt" x="280" y="47.5">0x00812423</text>
+          <path class="ap-bus" d="M324 36 L396 36 L400 44 L396 52 L324 52 L320 44 Z"/>
+          <text class="ap-bus-txt" x="360" y="47.5">0x01010413</text>
+          <path class="ap-bus" d="M404 36 L476 36 L480 44 L476 52 L404 52 L400 44 Z"/>
+          <text class="ap-bus-txt" x="440" y="47.5">0xFEA42623</text>
+          <path class="ap-bus" d="M484 36 L556 36 L560 44 L556 52 L484 52 L480 44 Z"/>
+          <text class="ap-bus-txt" x="520" y="47.5">0x00000293</text>
+          <path class="ap-bus" d="M564 36 L636 36 L640 44 L636 52 L564 52 L560 44 Z"/>
+          <text class="ap-bus-txt" x="600" y="47.5">0xFE542823</text>
+              <path class="ap-bus" d="M644 36 L716 36 L720 44 L716 52 L644 52 L640 44 Z"/>
+          <text class="ap-bus-txt" x="680" y="47.5">0x00400000</text>
+          <path class="ap-bus" d="M724 36 L796 36 L800 44 L796 52 L724 52 L720 44 Z"/>
+          <text class="ap-bus-txt" x="760" y="47.5">0xFF810113</text>
+          <path class="ap-bus" d="M804 36 L876 36 L880 44 L876 52 L804 52 L800 44 Z"/>
+          <text class="ap-bus-txt" x="840" y="47.5">0x00112623</text>
+          <path class="ap-bus" d="M884 36 L956 36 L960 44 L956 52 L884 52 L880 44 Z"/>
+          <text class="ap-bus-txt" x="920" y="47.5">0x00812423</text>
+          <path class="ap-bus" d="M964 36 L1036 36 L1040 44 L1036 52 L964 52 L960 44 Z"/>
+          <text class="ap-bus-txt" x="1000" y="47.5">0x01010413</text>
+          <path class="ap-bus" d="M1044 36 L1116 36 L1120 44 L1116 52 L1044 52 L1040 44 Z"/>
+          <text class="ap-bus-txt" x="1080" y="47.5">0xFEA42623</text>
+          <path class="ap-bus" d="M1124 36 L1196 36 L1200 44 L1196 52 L1124 52 L1120 44 Z"/>
+          <text class="ap-bus-txt" x="1160" y="47.5">0x00000293</text>
+          <path class="ap-bus" d="M1204 36 L1276 36 L1280 44 L1276 52 L1204 52 L1200 44 Z"/>
+          <text class="ap-bus-txt" x="1240" y="47.5">0xFE542823</text>
+              <path class="ap-we" d="M0 78 H0 V64 H40 V78 H120 V64 H200 V78 H240 V64 H280 V78 H400 V64 H480 V78 H520 V64 H560 V78 H640 H640 V64 H680 V78 H760 V64 H840 V78 H880 V64 H920 V78 H1040 V64 H1120 V78 H1160 V64 H1200 V78 H1280"/>
+            </g>
+          </svg>
+              <span class="ap-ondas-cursor"></span>
+            </div>
+          </div>
+        </section>
+        <section class="ap-card ap-visor ap-visor-vhdl" aria-label="Código VHDL">
+          <div class="ap-card-cab">
+            <span class="wb-chip wb-chip-vhdl">VHDL</span>
+            <strong class="ap-card-titulo ap-mono" id="titulo-vhdl">programa_riscv.vhd</strong>
+            <span class="ap-card-meta" id="desc-vhdl">Paquetes, procesador, ROM con tu programa y testbench en un solo archivo</span>
+          </div>
+          <div class="salida" id="salida-vhdl">
+            <p class="vacio">El VHDL aparece aquí después de compilar.</p>
+          </div>
+        </section>
+      </main>
+      <div class="ap-vacio" id="vacio-vhdl" hidden>
+        <p class="ap-vacio-titulo">Todavía no hay VHDL</p>
+        <p>Compila un programa en C para generar el procesador con tu programa en la ROM.</p>
+        <a class="ap-btn ap-primario" href="#editor"><span aria-hidden="true">←</span> Ir al código C</a>
+      </div>
+    </div>
+
+    <!-- Transición de compilación: compuertas lógicas y bits (300–400 ms), sobre la vista -->
+    <div class="ap-transicion" id="transicion" aria-hidden="true">
+      <div class="ap-trans-card">
+        <svg class="ap-compuertas" viewBox="0 0 240 96" focusable="false">
+          <defs><clipPath id="ap-clip-bits"><rect x="0" y="0" width="68" height="96"/></clipPath></defs>
+          <g clip-path="url(#ap-clip-bits)"><g class="ap-bits-entrada"><text x="0" y="30">1 0 1 1 0 0 1 0 1 1 0 1</text><text x="0" y="74">0 1 1 0 1 0 0 1 1 0 1 0</text></g></g>
+          <rect class="ap-trans-tapa" x="0" y="0" width="16" height="96"/>
+          <path class="ap-cable" d="M70 26 H96 M70 70 H96 M96 26 V40 H112 M96 70 V56 H112"/>
+          <path class="ap-and" d="M112 32 H132 A16 16 0 0 1 132 64 H112 Z"/>
+          <path class="ap-cable" d="M148 48 H170"/>
+          <path class="ap-or" d="M170 32 Q182 48 170 64 Q194 64 206 48 Q194 32 170 32 Z"/>
+          <path class="ap-cable ap-cable-salida" pathLength="100" d="M206 48 H240"/>
+          <circle class="ap-salida-led" cx="232" cy="48" r="4"/>
+        </svg>
+        <p id="transicion-texto">Compilando…</p>
+      </div>
+    </div>
+    <!-- ===== Vista: inicio (página de presentación) ===== -->
+    <div class="vista sitio" id="vista-inicio">
+      <main>
+        <!-- Presentación -->
+        <section class="heroe" aria-labelledby="t-heroe">
+          <div class="sitio-ancho heroe-rejilla">
+            <div class="heroe-texto">
+              <p class="ceja">Universidad Tecnológica de la Mixteca</p>
+              <h1 id="t-heroe">Compilador de lenguaje C<br>a lenguaje ensamblador (ARM, RISC-V, MIPS).</h1>
+              <p class="entrada">Un compilador que traduce tu programa a ensamblador de <strong>RISC-V</strong>, <strong>ARM</strong> o <strong>MIPS</strong>, te enseña cada fase del proceso y te entrega el procesador segmentado RISC-V en VHDL con tu programa ya cargado.</p>
+              <ul class="puntos">
+                <li>Ve los tokens, el árbol sintáctico, el código intermedio y el código máquina.</li>
+                <li>Procesador RISC-V de 5 etapas (IF, ID, EX, MEM, WB) listo para simular en VHDL, elijas la arquitectura que elijas.</li>
+          
+              </ul>
+              <div class="heroe-botones">
+                <a class="boton primario grande" href="#inicio" data-ir="sec-arquitecturas">Elegir arquitectura</a>
+                <a class="boton enlace grande" href="#inicio" data-ir="sec-etapas">Ver cómo funciona →</a>
+              </div>
+            </div>
+            <figure class="heroe-figura">
+              <a href="img/procesador-riscv.png" target="_blank" rel="noopener" title="Abrir el diagrama en tamaño completo">
+                <img src="img/procesador-riscv.png" width="800" height="595" alt="Diagrama del procesador RISC-V segmentado: PC, memoria de instrucciones, registros IF/ID, ID/EX, EX/MEM y MEM/WB, banco de registros, ALU, memoria de datos, unidad de detección de riesgos y unidad de adelantamiento.">
+              </a>
+              <figcaption><strong>El procesador para el que compila.</strong> RISC-V segmentado en 5 etapas (IF, ID, EX, MEM, WB) con unidad de detección de riesgos y de adelantamiento. <span class="pie-ampliar">Clic para ampliar.</span></figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- Elegir arquitectura -->
+        <section class="seccion seccion-arq" id="sec-arquitecturas" aria-labelledby="t-arq">
+          <div class="sitio-ancho">
+            <h2 id="t-arq">¿A qué arquitectura quieres compilar?</h2>
+            <p class="seccion-intro">Elige una y se abre el editor listo para compilar. Puedes cambiarla después desde la barra superior del editor.</p>
+            <div class="arquitecturas">
+              <button type="button" class="arq arq-riscv" data-elegir-destino="riscv">
+                <span class="arq-nombre">RISC-V</span>
+                <span class="arq-desc">Arquitectura abierta y moderna, pensada para enseñar e investigar.</span>
+                <code class="arq-codigo">add  a0, a0, a1</code>
+                <span class="arq-datos"><span>32 registros</span><span>programa_riscv.vhd</span></span>
+                <span class="arq-ir">Compilar para RISC-V <span aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="arq arq-arm" data-elegir-destino="arm">
+                <span class="arq-nombre">ARM</span>
+                <span class="arq-desc">La arquitectura de la mayoría de los teléfonos y sistemas embebidos.</span>
+                <code class="arq-codigo">add  r0, r0, r1</code>
+                <span class="arq-datos"><span>16 registros</span><span>VHDL: programa_riscv.vhd</span></span>
+                <span class="arq-ir">Compilar para ARM <span aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="arq arq-mips" data-elegir-destino="mips">
+                <span class="arq-nombre">MIPS</span>
+                <span class="arq-desc">El clásico de los libros de arquitectura de computadoras.</span>
+                <code class="arq-codigo">add  $a0, $a0, $a1</code>
+                <span class="arq-datos"><span>32 registros</span><span>VHDL: programa_riscv.vhd</span></span>
+                <span class="arq-ir">Compilar para MIPS <span aria-hidden="true">→</span></span>
+              </button>
+            </div>
+            <p class="nota-arq">La misma suma en las tres arquitecturas: cambia la sintaxis y el nombre de los registros. El VHDL siempre es el procesador segmentado RISC-V del diagrama.</p>
+            <p class="nota-arq">¿Usas el procesador del repositorio <a href="https://github.com/adrianarias2005-toexee/RISC-V-con-Pipelining" target="_blank" rel="noopener">RISC-V con Pipelining</a>? Elige <strong>RV32I</strong> en el editor: el programa se traduce solo con las instrucciones que ese procesador tiene y el VHDL trae la ROM, la RAM y una <code>configuration</code> para usar su <code>Procesador.vhd</code> sin cambios.</p>
+            <p><button type="button" class="ap-btn ap-sec" data-elegir-destino="rv32i">Compilar para RV32I (RISC-V con Pipelining) <span aria-hidden="true">→</span></button></p>
+          </div>
+        </section>
+
+        <!-- Etapas del compilador -->
+        <section class="seccion seccion-color" id="sec-etapas" aria-labelledby="t-etapas">
+          <div class="sitio-ancho">
+            <h2 id="t-etapas">Seis etapas, del texto al hardware</h2>
+            <p class="seccion-intro">Cada etapa toma el resultado de la anterior. En el editor puedes abrir cualquiera de ellas y ver exactamente qué produjo.</p>
+            <ol class="etapas">
+              <li><span class="etapa-n">Etapa 1</span><h3>Análisis léxico</h3><p>Convierte el texto en tokens: palabras clave, números, operadores.</p><code>lexer.py</code></li>
+              <li><span class="etapa-n">Etapa 2</span><h3>Análisis sintáctico</h3><p>Ordena los tokens en un árbol que refleja la estructura del programa.</p><code>parser.py</code></li>
+              <li><span class="etapa-n">Etapa 3</span><h3>Análisis semántico</h3><p>Revisa tipos y ámbitos, y arma la tabla de símbolos.</p><code>semantico.py</code></li>
+              <li><span class="etapa-n">Etapa 4</span><h3>Código intermedio</h3><p>Traduce el árbol a código de tres direcciones (TAC).</p><code>intermedio.py</code></li>
+              <li><span class="etapa-n">Etapa 5</span><h3>Ensamblador</h3><p>Convierte el TAC en instrucciones de la arquitectura que elegiste.</p><code>backends/</code></li>
+              <li><span class="etapa-n">Etapa 6</span><h3>Código máquina y VHDL</h3><p>Ensambla palabras de 32 bits y las carga en la ROM del procesador segmentado RISC-V.</p><code>vhdl.py</code></li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- Qué acepta -->
+        <section class="seccion" aria-labelledby="t-acepta">
+          <div class="sitio-ancho dos-columnas">
+            <div>
+              <h2 id="t-acepta">Qué acepta el compilador</h2>
+              <ul class="lista-si">
+                <li><code>int</code>, <code>char</code>, punteros y arreglos</li>
+                <li>Funciones, incluida la recursión</li>
+                <li><code>if</code>, <code>while</code>, <code>do-while</code>, <code>for</code> y <code>switch</code></li>
+                <li><code>#define</code> con y sin parámetros</li>
+              </ul>
+              <p class="lista-no">Todavía no acepta <code>struct</code>, <code>float</code>, <code>malloc</code> ni <code>scanf</code>.</p>
+              <p class="texto-suave">El procesador no tiene pantalla: lo que imprimes con <code>printf</code> se guarda en el arreglo <code>__salida</code>, al inicio de la memoria de datos (0x10010000).</p>
+            </div>
+            <div>
+              <h2>Probar el VHDL</h2>
+              <p class="texto-suave">Descarga el archivo <code>.vhd</code> desde el editor y simúlalo con GHDL:</p>
+<pre class="comandos">ghdl -a --std=08 programa_riscv.vhd
+ghdl -e --std=08 tb_procesador_riscv
+ghdl -r --std=08 tb_procesador_riscv --wave=ondas.ghw</pre>
+              <p class="texto-suave">El VHDL es siempre el procesador segmentado RISC-V: aunque elijas ARM o MIPS, la ROM lleva tu programa compilado a RISC-V. Al terminar, el resultado de <code>main</code> queda en <code>a0</code>.</p>
+              <h2>Usarlo en el procesador de RISC-V con Pipelining</h2>
+              <p class="texto-suave">Con el destino <strong>RV32I</strong> se descarga <code>programa_rv32i_pipelining.vhd</code>. Ese procesador no tiene <code>jal</code>, <code>jalr</code>, <code>lui</code>, <code>ecall</code>, multiplicación ni bytes, así que el compilador hace las llamadas con <code>beq</code> y una tabla de regreso, multiplica y divide con sumas y corrimientos, y lee los <code>char</code> con <code>lw</code>. Agrega el archivo a su diseño, compílalo después de su <code>compile.do</code> y simula:</p>
+<pre class="comandos">acom -2006 programa_rv32i_pipelining.vhd
+asim cfg_Programa_Compilado
+run -all</pre>
+              <p class="texto-suave">El resultado de <code>main</code> sale en la consola y queda en <code>x10</code> y en la palabra 0 de la RAM. La ROM crece a 1024 instrucciones y la RAM a 16 KB; el resto de su procesador no cambia.</p>
+              <h2>Probar el ensamblador de ARM y MIPS</h2>
+              <p class="texto-suave">El ensamblador de ARM y MIPS sale completo (secciones <code>.data</code> y <code>.text</code>, punto de entrada <code>_start</code> y fin del programa), así que puedes pegarlo tal cual en un emulador en línea:</p>
+              <ul class="lista-si">
+                <li><a href="https://cpulator.01xz.net/?sys=arm" target="_blank" rel="noopener">CPUlator ARMv7</a>: al terminar, el resultado de <code>main</code> queda en <code>r0</code>.</li>
+                <li><a href="https://cpulator.01xz.net/?sys=mipsr5-spim" target="_blank" rel="noopener">CPUlator MIPS32 (SPIM)</a>: el resultado de <code>main</code> se imprime en la consola. También corre en MARS y QtSpim.</li>
+              </ul>
+              <p class="texto-suave">En el editor, el botón <strong>▶ Emular</strong> copia el ensamblador y abre el emulador; ahí pégalo y presiona <em>Compile and Load</em> (F5) y luego <em>Continue</em> (F3).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Llamado final -->
+        <section class="cierre" aria-labelledby="t-cierre">
+          <div class="sitio-ancho cierre-caja">
+            <h2 id="t-cierre">¿Listo para compilar tu primer programa?</h2>
+            <p>Empieza con uno de los ejemplos o escribe el tuyo desde cero.</p>
+            <div class="heroe-botones">
+              <a class="boton primario grande" href="#editor">Abrir el editor</a>
+              <a class="boton blanco grande" href="#ejemplos">Ver ejemplos</a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="sitio-pie">
+        <div class="sitio-ancho sitio-pie-fila">
+          <p><strong>Compilador C a RISC-V, ARM y MIPS</strong><br>Universidad Tecnológica de la Mixteca · Oaxaca</p>
+          <p>El compilador está escrito en Python y corre en tu navegador con Pyodide.<br><a href="https://github.com/sinai-juarez/Compilador-Lenguaje-C-a-Lenguaje-Ensamblador">Código en GitHub</a></p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===== Vista: galería de ejemplos (como la cuadrícula de Pens) ===== -->
+    <section class="vista galeria sitio" id="vista-ejemplos" hidden aria-labelledby="t-ejemplos">
+      <div class="galeria-cabecera">
+        <a class="volver-enlace" href="#inicio"><span aria-hidden="true">←</span> Volver al inicio</a>
+        <h2 id="t-ejemplos">Ejemplos</h2>
+        <p>Son los programas con los que se probó el compilador (<code>ejemplos/</code> y <code>pruebas/programas/</code>). Haz clic en uno para abrirlo.</p>
+      </div>
+      <div class="tarjetas" id="tarjetas-ejemplos"></div>
+    </section>
+
+    <!-- ===== Vista: mis programas ===== -->
+    <section class="vista galeria sitio" id="vista-mis-programas" hidden aria-labelledby="t-mios">
+      <div class="galeria-cabecera">
+        <a class="volver-enlace" href="#inicio"><span aria-hidden="true">←</span> Volver al inicio</a>
+        <h2 id="t-mios">Mis programas</h2>
+        <p>Lo que guardes aquí se queda en este navegador; nadie más lo ve.</p>
+        <div class="galeria-acciones">
+          <button type="button" class="boton primario" id="btn-guardar-actual">Guardar el programa actual</button>
+          <button type="button" class="boton oscuro" id="btn-abrir-c">Abrir archivo .c</button>
+          <button type="button" class="boton oscuro" id="btn-nuevo">Nuevo</button>
+        </div>
+      </div>
+      <div class="tarjetas" id="tarjetas-mios"></div>
+    </section>
+
+    <!-- ===== Consola (cajón) y barra de estado (28px) ===== -->
+    <section class="wb-consola" id="consola-panel" aria-label="Consola" inert>
+      <div class="ap-card-cab">
+        <svg class="wb-i" aria-hidden="true"><use href="#i-terminal"/></svg>
+        <span class="ap-card-titulo">Consola</span>
+        <div class="wb-acciones">
+          <button type="button" class="ap-btn ap-chico" id="btn-limpiar">Limpiar</button>
+          <button type="button" class="ap-btn ap-chico wb-solo-icono" id="btn-cerrar-consola" aria-label="Cerrar la consola" title="Cerrar (Esc)"><svg class="wb-i" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <div class="consola-cuerpo" id="consola" aria-live="polite"></div>
+    </section>
+    <footer class="wb-estado" aria-label="Barra de estado">
+      <button type="button" class="wb-st-btn" id="btn-consola" aria-expanded="false" aria-controls="consola-panel">
+        <svg class="wb-i" aria-hidden="true"><use href="#i-terminal"/></svg>Consola<span class="insignia" id="insignia" data-vacia="true">0</span>
+      </button>
+      <button type="button" class="estado" id="estado" title="Abrir la consola">Cargando compilador…</button>
+      <div class="wb-st-der">
+        <div class="menu" id="menu-atajos">
+          <button type="button" class="wb-st-btn" id="btn-atajos" aria-haspopup="true" aria-expanded="false"><svg class="wb-i" aria-hidden="true"><use href="#i-keyboard"/></svg>Atajos</button>
+          <div class="menu-lista atajos" id="lista-atajos" hidden>
+            <h3>Atajos de teclado</h3>
+            <p><span>Compilar y pasar al paso 2</span><span><kbd>Ctrl</kbd><kbd>Enter</kbd></span></p>
+            <p><span>Etapa anterior / siguiente</span><span><kbd>↑</kbd><kbd>↓</kbd></span></p>
+            <p><span>Buscar en el editor</span><span><kbd>Ctrl</kbd><kbd>F</kbd></span></p>
+            <p><span>Comentar línea</span><span><kbd>Ctrl</kbd><kbd>/</kbd></span></p>
+            <p><span>Volver al paso anterior</span><span><kbd>Alt</kbd><kbd>←</kbd></span></p>
+            <p><span>Cerrar menús y consola</span><span><kbd>Esc</kbd></span></p>
+          </div>
+        </div>
+        <span class="wb-st-item wb-st-guardado" id="estado-guardado" aria-live="polite">Guardado</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="carga" id="carga" role="status">
+    <div class="tarjeta">
+      <div class="giro" aria-hidden="true"></div>
+      <div>
+        <h2>Cargando el compilador</h2>
+        <p id="carga-texto">Descargando Python…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Abierta como archivo (file://) el navegador bloquea los módulos y el compilador no arranca: se avisa cómo abrirla. -->
+  <script>
+    if (location.protocol === "file:") {
+      document.getElementById("carga").classList.add("aviso-archivo");
+      document.getElementById("carga").innerHTML =
+        '<div class="tarjeta fallo"><div><h2>Abre la página con un servidor local</h2>' +
+        '<p>Abierta como archivo, el navegador bloquea el compilador y los botones no responden. ' +
+        'En una terminal, dentro de la carpeta de la página, ejecuta <code>./abrir.sh</code> ' +
+        '(o <code>python3 -m http.server 8000</code>) y entra a <b>http://localhost:8000</b>.</p></div></div>';
+    }
+  </script>
+  <input type="file" id="abrir-archivo" accept=".c,.h" hidden>
+  <script type="module" src="js/app.js?v=4.2.3"></script>
+</body>
+</html>
