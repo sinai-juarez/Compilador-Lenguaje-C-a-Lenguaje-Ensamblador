@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { EXTENSION, nombreDescarga, textoError, filasTokens, validarArchivoC } from "../js/formato.js";
+import { EXTENSION, nombreDescarga, textoError, filasTokens, validarArchivoC } from "../docs/js/formato.js";
 
 test("EXTENSION por destino", () => {
   assert.deepEqual(EXTENSION, { riscv: ".s", arm: ".s", mips: ".asm" });

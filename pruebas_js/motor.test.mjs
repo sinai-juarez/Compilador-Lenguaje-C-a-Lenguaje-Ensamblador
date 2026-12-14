@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { iniciarMotor } from "../js/motor.js";
+import { iniciarMotor } from "../docs/js/motor.js";
 
-const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "docs");
 const DIR = process.env.PYODIDE_DIR;
 
 test("motor: compila collatz en los 3 destinos con Pyodide", { skip: !DIR && "sin PYODIDE_DIR", timeout: 180000 }, async () => {

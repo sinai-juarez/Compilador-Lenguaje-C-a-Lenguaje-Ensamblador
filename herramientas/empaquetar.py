@@ -1,8 +1,8 @@
 """
-Copia el compilador (archivos .py y plantillas .vhd) y los ejemplos .c a data/*.json,
+Copia el compilador (archivos .py y plantillas .vhd) y los ejemplos .c a docs/data/*.json,
 para que la página los cargue en Pyodide.
 
-Uso (desde WEB/):
+Uso (desde la raíz del proyecto):
     python3 herramientas/empaquetar.py            # origen por defecto: ..
     python3 herramientas/empaquetar.py --origen /ruta/a/Proyecto_Arq
 """
@@ -11,7 +11,8 @@ import glob
 import json
 import os
 
-WEB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+WEB = os.path.join(RAIZ, "docs")   # la página
 
 
 def _leer(ruta):
@@ -45,12 +46,12 @@ def _escribir(nombre, datos):
     ruta = os.path.join(WEB, "data", nombre)
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(datos, f, ensure_ascii=False)
-    print(f"generado data/{nombre} ({len(datos)} archivos)")
+    print(f"generado docs/data/{nombre} ({len(datos)} archivos)")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    ap.add_argument("--origen", default=WEB,
+    ap.add_argument("--origen", default=RAIZ,
                     help="carpeta que contiene compilador/, ejemplos/ y pruebas/programas/")
     args = ap.parse_args()
     raiz = os.path.abspath(args.origen)

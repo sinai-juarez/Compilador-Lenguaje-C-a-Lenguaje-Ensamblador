@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsearArbol, distribuir } from "../js/arbol-grafo.js";
-import { resaltarVhdl } from "../js/resaltado.js";
+import { parsearArbol, distribuir } from "../docs/js/arbol-grafo.js";
+import { resaltarVhdl } from "../docs/js/resaltado.js";
 
 const TEXTO = `Programa()
   .decls:

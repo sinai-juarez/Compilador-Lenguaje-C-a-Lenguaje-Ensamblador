@@ -35,7 +35,7 @@ const tema = EditorView.theme({
   ".cm-tooltip": { backgroundColor: "var(--wb-elevado)", color: "var(--wb-texto)", border: "1px solid var(--wb-borde-fuerte)", borderRadius: "6px" },
   ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "var(--wb-acento)", color: "var(--wb-sobre-acento)" },
   ".cm-foldPlaceholder": { backgroundColor: "var(--wb-hover)", border: "1px solid var(--wb-borde-fuerte)", color: "var(--wb-texto-2)" },
-}, { dark: false });
+}, { dark: true });
 
 const resaltado = HighlightStyle.define([
   { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.modifier, t.processingInstruction], color: "var(--sx-clave)", fontWeight: "500" },

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { EMULADORES, AL_COMPILAR, paraEmulador } from "../js/emulador.js";
+import { EMULADORES, AL_COMPILAR, paraEmulador } from "../docs/js/emulador.js";
 
 // Salidas reales del compilador (main.py --todos) para ejemplos/prueba1.c
 const salida = (nombre) => readFileSync(new URL(`../salida/${nombre}`, import.meta.url), "utf8");

@@ -2,7 +2,7 @@
 # Abre la página en el navegador con un servidor local (abierta como archivo, el navegador bloquea el compilador).
 # Uso: ./abrir.sh [puerto]    · Ctrl+C para detener el servidor.
 # Si el puerto está ocupado (por ejemplo, por el servidor de otra versión), usa el siguiente libre.
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/docs" || exit 1
 PUERTO="${1:-8002}"
 libre() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 while ! libre "$PUERTO"; do

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resaltarAsm } from "../js/resaltado.js";
+import { resaltarAsm } from "../docs/js/resaltado.js";
 
 test("ARM: #inmediato no es comentario; @ sí", () => {
   const h = resaltarAsm("    mov r0, #5   @ x", "arm");

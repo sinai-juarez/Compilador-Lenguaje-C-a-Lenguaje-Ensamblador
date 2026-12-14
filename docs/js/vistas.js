@@ -24,8 +24,19 @@ function tarjeta({ nombre, codigo, meta, alAbrir, botones = [] }) {
       el("div", { className: "tarjeta-botones" }, ...botones)));
 }
 
-function botonChico(texto, titulo, fn) {
-  const b = el("button", { type: "button", className: "boton chico", textContent: texto, title: titulo });
+const NS = "http://www.w3.org/2000/svg";
+function iconoSvg(id) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "wb-i");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(NS, "use");
+  use.setAttribute("href", `#${id}`);
+  svg.append(use);
+  return svg;
+}
+function botonChico(icono, titulo, fn) {
+  const b = el("button", { type: "button", className: "boton chico", title: titulo });
+  b.append(iconoSvg(icono));
   b.setAttribute("aria-label", titulo);
   b.addEventListener("click", fn);
   return b;
@@ -66,8 +77,8 @@ export function iniciarVistas({ ejemplos, menu, alMostrarEditor = () => {}, alMo
         nombre, codigo, meta: lineas(codigo),
         alAbrir: () => { menu.abrirPrograma(nombre, codigo, "Mis programas"); irA("editor"); },
         botones: [
-          botonChico("✎", `Renombrar ${nombre}`, () => menu.renombrar(nombre)),
-          botonChico("🗑", `Borrar ${nombre}`, () => menu.borrar(nombre)),
+          botonChico("i-pencil", `Renombrar ${nombre}`, () => menu.renombrar(nombre)),
+          botonChico("i-trash", `Borrar ${nombre}`, () => menu.borrar(nombre)),
         ],
       });
     }));

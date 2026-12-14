@@ -74,8 +74,15 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
     fila.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === fila) { alClic(); cerrar(); } });
     return fila;
   }
-  function icono(texto, titulo, fn) {
-    const b = Object.assign(document.createElement("button"), { type: "button", className: "icono", textContent: texto, title: titulo });
+  function icono(id, titulo, fn) {
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "icono", title: titulo });
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "wb-i");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", `#${id}`);
+    svg.append(use);
+    b.append(svg);
     b.setAttribute("aria-label", titulo);
     b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
     return b;
@@ -103,8 +110,8 @@ export function iniciarMenu({ editor, ejemplos, consola, ponerNombre, obtenerNom
       if (!mios.length) hijos.push(nota("Aún no guardas programas. Se guardan solo en este navegador."));
       for (const n of mios) {
         hijos.push(item(n, () => abrirPrograma(n, almacen.obtener(n) ?? "", "Mis programas"), [
-          icono("✎", `Renombrar ${n}`, () => renombrar(n)),
-          icono("🗑", `Borrar ${n}`, () => borrar(n)),
+          icono("i-pencil", `Renombrar ${n}`, () => renombrar(n)),
+          icono("i-trash", `Borrar ${n}`, () => borrar(n)),
         ]));
       }
       hijos.push(accion("+ Guardar actual…", guardarActual));

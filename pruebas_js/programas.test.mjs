@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { crearAlmacen, normalizarNombre } from "../js/programas.js";
+import { crearAlmacen, normalizarNombre } from "../docs/js/programas.js";
 
 function storageEnMemoria() {
   const m = new Map();

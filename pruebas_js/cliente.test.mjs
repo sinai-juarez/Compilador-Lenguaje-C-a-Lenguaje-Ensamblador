@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { crearCompilador } from "../js/compilador-cliente.js";
+import { crearCompilador } from "../docs/js/compilador-cliente.js";
 
 function workerFalso() {
   const w = { enviados: [], postMessage(m) { this.enviados.push(m); }, terminate() { this.terminado = true; } };

@@ -1,5 +1,5 @@
 /* v4.2 · Portada, galerías y sitio. Los nombres de color de la v4.0 se conservan (aunque digan "azul" o "rosa"),
-   pero apuntan a los tokens de css/workbench.css: cafés claros y beige, sin rosas ni negros pesados. */
+   pero apuntan a los tokens de css/workbench.css: grafito cálido casi negro con un solo acento caramelo. */
 :root {
   --noche: var(--wb-barra);
   --noche-2: var(--wb-elevado);
@@ -72,15 +72,15 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
 
 /* ---------- Galerías (como la cuadrícula de Pens) ---------- */
 .galeria { overflow-y: auto; background: var(--fondo); color: var(--tinta); padding: 40px max(24px, calc((100% - 1120px) / 2)) 56px; }
-.galeria-cabecera h2 { margin: 0 0 4px; font-size: 26px; font-weight: 800; color: var(--tinta); }
+.galeria-cabecera h2 { margin: 0 0 4px; font-size: 26px; font-weight: 500; color: var(--tinta); }
 .galeria-cabecera p { margin: 0 0 16px; color: var(--texto-claro-2); }
 .galeria-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
 .tarjeta-pen {
   display: flex; flex-direction: column; border-radius: 8px; overflow: hidden;
-  background: var(--papel); border: 1px solid var(--borde); transition: transform .15s, box-shadow .15s;
+  background: var(--papel); border: 1px solid var(--borde); transition: border-color var(--wb-rapido) var(--wb-ease);
 }
-.tarjeta-pen:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(47, 42, 61, .14); }
+.tarjeta-pen:hover { border-color: var(--wb-borde-fuerte); }
 .tarjeta-vista {
   display: block; width: 100%; height: 170px; overflow: hidden; border: 0; padding: 0; cursor: pointer; text-align: left;
   background: var(--fondo); position: relative; border-bottom: 1px solid var(--borde);
@@ -94,9 +94,9 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
   background: linear-gradient(transparent, var(--fondo));
 }
 .tarjeta-vista:focus-visible { outline: 2px solid var(--ambar); outline-offset: -2px; }
-.tarjeta-info { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+.tarjeta-info { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
 .tarjeta-textos { min-width: 0; flex: 1; }
-.tarjeta-titulo { margin: 0; font-weight: 700; color: var(--tinta); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarjeta-titulo { margin: 0; font-weight: 500; color: var(--tinta); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tarjeta-meta { margin: 0; font-size: 12px; color: var(--texto-claro-2); }
 .tarjeta-botones { display: flex; gap: 4px; }
 .galeria-vacia { padding: 40px; text-align: center; color: var(--texto-2); border: 2px dashed var(--borde); border-radius: 8px; background: var(--papel); }
@@ -111,10 +111,10 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
    Contrastes medidos: --texto-2 y --rosa-fuerte sobre --lateral 4.96:1, sobre --fondo 5.1:1, sobre blanco 5.6:1;
    tinta de cada arquitectura sobre su color: RISC-V 7.6:1, ARM 7.8:1, MIPS 8.3:1. */
 .sitio-ancho { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
-.sitio-nav { background: rgba(255, 255, 255, .94); border-bottom: 1px solid var(--borde); position: relative; z-index: 5; }
+.sitio-nav { background: var(--wb-fondo); border-bottom: 1px solid var(--borde); position: relative; z-index: 5; }
 .sitio-nav-fila { display: flex; align-items: center; gap: 24px; min-height: 68px; }
-.marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.2px; color: var(--tinta); text-decoration: none; }
-.marca .logo { width: 34px; height: 34px; font-size: 15px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; color: var(--tinta); text-decoration: none; }
+.marca .ap-logo { width: 24px; height: 24px; stroke: var(--wb-acento); }
 .sitio-enlaces { display: flex; gap: 4px; margin-right: auto; }
 .sitio-enlaces a {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 8px;
@@ -135,35 +135,56 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
 .boton.blanco:hover { background: var(--fondo); }
 .boton-nav { min-height: 44px; }
 
-.ceja { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--rosa-fuerte); }
+.ceja { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--texto-2); }
 
 /* Presentación */
-.heroe { background: linear-gradient(180deg, var(--lateral) 0%, var(--papel) 100%); padding: 72px 0 88px; }
-.heroe-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
-.heroe h1 { margin: 0 0 20px; font-size: clamp(36px, 5vw, 58px); line-height: 1.06; font-weight: 800; letter-spacing: -.03em; color: var(--tinta); }
+/* Hero a todo lo ancho: el diagrama ocupa toda la sección (de la orilla derecha hacia la izquierda, completo
+   y a toda la altura) y el texto va encima, sobre un velo color papel que se desvanece hacia la derecha. */
+.heroe {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: calc(100vh - 69px); min-height: calc(100svh - 69px);
+  padding: 64px 0 72px; background: var(--wb-fondo);
+}
+.heroe-fondo { position: absolute; inset: 0; z-index: -1; margin: 0; pointer-events: none; }
+.heroe-fondo img {
+  display: block; width: 100%; height: 100%;
+  object-fit: contain; object-position: right center;
+}
+.heroe-fondo::after {
+  content: ""; position: absolute; inset: 0;
+  /* --borde-texto: dónde termina la columna de texto (margen de .sitio-ancho + 560px). El velo es sólido hasta ahí
+     y se desvanece en los 240px siguientes, así ningún cable pasa detrás de las letras. */
+  --borde-texto: calc(max(24px, (100% - 1120px) / 2) + 560px);
+  background: linear-gradient(90deg,
+    var(--wb-fondo) 0,
+    var(--wb-fondo) calc(var(--borde-texto) + 16px),
+    color-mix(in srgb, var(--wb-fondo) 70%, transparent) calc(var(--borde-texto) + 110px),
+    transparent calc(var(--borde-texto) + 240px));
+}
+.heroe-texto { max-width: 560px; }
+.heroe-pie {
+  margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--borde);
+  font-size: 14px; line-height: 1.5; color: var(--texto-2);
+}
+.heroe-pie strong { color: var(--tinta); }
+.heroe-pie a { color: var(--rosa-fuerte); font-weight: 600; white-space: nowrap; }
+.heroe-pie a:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; border-radius: 4px; }
+.heroe h1 { margin: 0 0 20px; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; font-weight: 500; letter-spacing: -.025em; color: var(--tinta); text-wrap: balance; }
 .entrada { margin: 0 0 24px; font-size: 19px; line-height: 1.6; color: var(--texto-2); max-width: 36em; }
 .entrada strong { color: var(--tinta); }
 .puntos { margin: 0 0 32px; padding: 0; list-style: none; display: grid; gap: 10px; }
 .puntos li { position: relative; padding-left: 30px; color: var(--tinta); }
 .puntos li::before {
   content: ""; position: absolute; left: 0; top: .45em; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--rosa) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+  background: var(--rosa) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%231A1208' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
 }
 .heroe-botones { display: flex; flex-wrap: wrap; gap: 12px; }
-.heroe-figura {
-  margin: 0; width: 100%; padding: 16px 16px 14px;
-  background: var(--papel); border: 1px solid var(--borde); border-radius: 22px; box-shadow: var(--wb-sombra);
-}
-.heroe-figura a { display: block; border-radius: 12px; overflow: hidden; cursor: zoom-in; }
-.heroe-figura a:focus-visible { outline: 3px solid var(--ambar); outline-offset: 3px; }
-.heroe-figura img { display: block; width: 100%; height: auto; }
-.heroe-figura figcaption { margin: 12px 4px 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
-.heroe-figura figcaption strong { color: var(--tinta); }
 
 /* Secciones */
 .seccion { padding: 96px 0; }
 .seccion-color { background: var(--fondo); }
-.seccion h2, .cierre h2 { margin: 0 0 14px; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: var(--tinta); }
+.seccion h2, .cierre h2 { margin: 0 0 14px; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; font-weight: 500; letter-spacing: -.02em; color: var(--tinta); }
 .seccion h2:focus { outline: none; }
 .seccion-intro { margin: 0 0 40px; font-size: 18px; color: var(--texto-2); max-width: 40em; }
 .texto-suave { color: var(--texto-2); }
@@ -171,32 +192,31 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
 /* Etapas: una secuencia real, por eso van numeradas */
 .etapas { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .etapas li {
-  display: flex; flex-direction: column; gap: 8px; padding: 26px; border-radius: 16px;
-  background: var(--papel); border: 1px solid var(--borde); box-shadow: 0 1px 2px rgba(47, 42, 61, .04);
+  display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 16px;
+  background: var(--papel); border: 1px solid var(--borde);
 }
-.etapa-n { font: 600 13px var(--mono); color: var(--rosa-fuerte); }
-.etapas h3 { margin: 0; font-size: 19px; line-height: 1.3; color: var(--tinta); }
+.etapa-n { align-self: flex-start; padding: 2px 8px; border: 1px solid var(--wb-borde-fuerte); border-radius: 6px; box-shadow: inset 0 -1px 0 var(--wb-borde-fuerte); font: 500 12px/18px var(--mono); color: var(--rosa-fuerte); }
+.etapas h3 { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
 .etapas p { margin: 0; color: var(--texto-2); }
 .etapas code { margin-top: auto; align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: var(--fondo); font-size: 13px; color: var(--texto-2); }
 
 /* Elegir arquitectura: el elemento distintivo, cada una con el color de su destino */
 .arquitecturas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .arq {
-  display: flex; flex-direction: column; gap: 14px; padding: 30px 28px; border: 0; border-radius: 20px;
-  font: inherit; text-align: left; cursor: pointer; box-shadow: inset 0 -4px 0 rgba(47, 42, 61, .08);
-  transition: transform .18s ease-out, box-shadow .18s ease-out;
+  display: flex; flex-direction: column; gap: 16px; padding: 28px 24px; border: 0; border-radius: 16px;
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background-color var(--wb-rapido) var(--wb-ease), border-color var(--wb-rapido) var(--wb-ease);
 }
-.arq:hover { transform: translateY(-4px); box-shadow: inset 0 -4px 0 rgba(47, 42, 61, .08), 0 18px 40px rgba(47, 42, 61, .14); }
-.arq:active { transform: translateY(-1px); }
+.arq:active { transform: scale(.99); }
 .arq-riscv { background: var(--azul); color: var(--azul-tinta); }
 .arq-arm { background: var(--rosa); color: var(--rosa-tinta); }
 .arq-mips { background: var(--lavanda); color: var(--lavanda-tinta); }
-.arq-nombre { font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.arq-nombre { font-size: 32px; line-height: 1; font-weight: 500; letter-spacing: -.02em; }
 .arq-desc { font-size: 16px; line-height: 1.5; min-height: 3em; }
-.sitio .arq-codigo { display: block; padding: 12px 14px; border-radius: 10px; background: rgba(255, 255, 255, .7); font: 500 15px var(--mono); color: inherit; white-space: pre; font-variant-ligatures: none; }
+.sitio .arq-codigo { display: block; padding: 12px 14px; border-radius: 8px; background: var(--wb-fondo); font: 400 15px var(--mono); color: inherit; white-space: pre; font-variant-ligatures: none; }
 .arq-datos { display: flex; flex-wrap: wrap; gap: 6px; }
-.arq-datos span { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .55); font-size: 13px; font-weight: 500; }
-.arq-ir { margin-top: 6px; font-size: 17px; font-weight: 700; }
+.arq-datos span { padding: 3px 10px; border-radius: 999px; background: var(--wb-hover); font-size: 13px; font-weight: 500; }
+.arq-ir { margin-top: 4px; font-size: 16px; font-weight: 500; color: var(--rosa-fuerte); }
 .arq-ir span { display: inline-block; transition: transform .18s ease-out; }
 .arq:hover .arq-ir span { transform: translateX(4px); }
 .nota-arq { margin: 24px 0 0; font-size: 15px; color: var(--texto-2); }
@@ -205,7 +225,7 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
 .dos-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
 .lista-si { margin: 8px 0 16px; padding: 0; list-style: none; display: grid; gap: 10px; }
 .lista-si li { position: relative; padding-left: 28px; }
-.lista-si li::before { content: "✓"; position: absolute; left: 0; font-weight: 700; color: var(--exito); }
+.lista-si li::before { content: "✓"; position: absolute; left: 0; font-weight: 600; color: var(--exito); }
 .lista-no { margin: 0 0 12px; padding: 12px 16px; border-radius: 10px; background: var(--ambar-fondo); color: var(--tinta); }
 .sitio .comandos { font-size: 14px; background: var(--fondo); }
 
@@ -221,9 +241,10 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
 .sitio-pie a { color: var(--rosa-fuerte); }
 
 @media (max-width: 960px) {
-  .heroe { padding: 48px 0 64px; }
-  .heroe-rejilla { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .heroe-figura { max-width: 640px; }
+  /* En pantallas angostas el diagrama queda como textura tenue detrás del texto y el pie va al final */
+  .heroe { min-height: 0; padding: 48px 0 56px; }
+  .heroe-fondo img { object-fit: cover; object-position: 70% center; }
+  .heroe-fondo::after { background: color-mix(in srgb, var(--wb-fondo) 88%, transparent); }
   .etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .arquitecturas, .dos-columnas { grid-template-columns: minmax(0, 1fr); }
   .dos-columnas { gap: 48px; }
@@ -249,12 +270,11 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
   .arq:hover .arq-ir span { transform: none; }
 }
 
-/* Mejora apple-design: en el sitio el rosa queda solo para ARM; las acciones principales usan la tinta (blanco sobre #2F2A3D 13.8:1; hover #463F57 10.0:1). */
-.sitio .boton.primario, .sitio-nav .boton.primario { background: var(--tinta); color: #fff; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
-.sitio .boton.primario:hover, .sitio-nav .boton.primario:hover { background: #463F57; }
+/* Acción principal del sitio: caramelo con texto casi negro (8.8:1; en hover 10.4:1). */
+.sitio .boton.primario, .sitio-nav .boton.primario { background: var(--wb-acento); color: var(--wb-sobre-acento); box-shadow: none; }
+.sitio .boton.primario:hover, .sitio-nav .boton.primario:hover { background: var(--wb-acento-hover); }
 .heroe { padding-bottom: 64px; }
 .seccion-arq { padding-top: 72px; }
-.pie-ampliar { white-space: nowrap; }
 
 /* Volver al inicio: botón en la cabecera del editor y enlace sobre las galerías */
 .volver-enlace {
@@ -264,3 +284,4 @@ body:not(:is([data-vista-actual="editor"], [data-vista-actual="compilado"], [dat
 .volver-enlace:hover { text-decoration: underline; }
 .volver-enlace:focus-visible { outline: 3px solid var(--ambar); outline-offset: 3px; border-radius: 4px; }
 
+.sin-corte { white-space: nowrap; }

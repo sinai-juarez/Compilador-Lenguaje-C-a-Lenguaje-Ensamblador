@@ -21,7 +21,7 @@ Proyecto de Arquitectura de Computadoras, Universidad Tecnológica de la Mixteca
 El script busca un puerto libre y abre el navegador. También se puede hacer a mano:
 
 ```bash
-python3 -m http.server 8000
+cd docs && python3 -m http.server 8000
 ```
 
 y entrar a `http://localhost:8000/`. Solo hace falta Python 3 y un navegador actual. El compilador
@@ -83,10 +83,9 @@ RUTA_RISCV_PIPELINE=<repo>/RISCV_Pipeline/RISCV_Pipeline/src python3 -m unittest
 | `ejemplos/` | Programas en C de ejemplo |
 | `salida/` | Ensamblador, código máquina y VHDL generados a partir de los ejemplos |
 | `pruebas/` | Pruebas del compilador (se comparan con `gcc`; el VHDL se puede simular en GHDL con el procesador del repositorio) |
-| `index.html`, `css/`, `js/`, `img/`, `py/` | La página web |
-| `data/` | El compilador y los ejemplos empaquetados para la página |
+| `docs/` | La página web: `index.html` (la principal), `css/` (estilos), `js/` (JavaScript), `img/` (imágenes), `py/` (puente con Pyodide) y `data/` (el compilador y los ejemplos empaquetados) |
 | `pruebas_js/` | Pruebas de la página |
-| `herramientas/empaquetar.py` | Vuelve a generar `data/` cuando se cambia el compilador |
+| `herramientas/empaquetar.py` | Vuelve a generar `docs/data/` cuando se cambia el compilador |
 | `tarjeta/` | Tarjeta informativa (PDF y fuente en LaTeX) |
 
 ## Pruebas

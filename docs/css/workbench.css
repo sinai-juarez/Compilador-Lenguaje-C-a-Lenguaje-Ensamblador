@@ -1,74 +1,74 @@
 /* =====================================================================================================
-   v4.2 · "Café #593D23 y beige" (beiges de la v4.1; misma estructura, solo cambia la paleta)
-   Tres páginas: 1 código C · 2 compilación y ensamblador · 3 síntesis VHDL.
-   Rejilla de 4px, bordes de 1px en tono piedra, IBM Plex Sans para la interfaz y JetBrains Mono
-   (cifras tabulares) para el código. Café #593D23 = acción y selección; caramelo tostado = pistas, líneas y etapas.
-   Contrastes medidos (texto ≥ 4.5:1 sobre fondo, tarjeta, barra y hover) en CAMBIOS.md.
+   v4.4 · Tema oscuro "mesa de laboratorio": grafito casi negro con un tinte cálido muy leve y un solo
+   acento caramelo (el café de la marca, aclarado para que se lea sobre negro).
+   Las superficies se distinguen por escalones de tono y bordes finos, no por sombras.
+   Contrastes (texto sobre --wb-panel #1A1917): texto 14.3:1, texto-2 7.0:1, texto-3 5.9:1,
+   acento como texto 8.3:1, texto oscuro sobre el acento 8.8:1. texto-3 pasa 4.5:1 también sobre --wb-hover.
    ===================================================================================================== */
 
 :root {
-  color-scheme: light;
-  /* superficies: beige */
-  --wb-fondo: #F4F1EC;        /* beige claro casi neutro */
-  --wb-panel: #FCFBF7;        /* marfil: tarjetas y editores */
-  --wb-barra: #F0EBDF;        /* cabeceras de tarjeta y barras claras */
-  --wb-elevado: #F7F3EA;
-  --wb-hover: #E8E2D8;        /* beige medio: hover y estados activos */
-  --wb-activo: #E2D9C5;
-  --wb-borde: #DFD8C8;
-  --wb-borde-fuerte: #C9BFA9;
-  --wb-cabecera: #593D23;     /* café #593D23 */
-  --wb-cabecera-2: #47301B;   /* paso actual y hover en la cabecera */
-  --wb-cabecera-borde: #7D6046;
-  --wb-cabecera-texto: #FFF8EE;    /* 9.4:1 */
-  --wb-cabecera-texto-2: #E6D2BA;  /* 6.8:1 */
-  --wb-cabecera-realce: #D9A876;   /* caramelo claro: círculo del paso actual */
+  color-scheme: dark;
+  /* superficies: grafito cálido */
+  --wb-fondo: #131210;        /* fondo de página */
+  --wb-panel: #1A1917;        /* tarjetas y editores */
+  --wb-barra: #1F1D1A;        /* cabeceras de tarjeta y barras */
+  --wb-elevado: #211F1C;      /* filas activas, campos */
+  --wb-hover: #2A2824;
+  --wb-activo: #33302B;
+  --wb-borde: #2B2925;        /* línea fina (~9 % del texto) */
+  --wb-borde-fuerte: #3B3833;
+  --wb-cabecera: #0E0D0C;     /* cabecera de la app: la superficie más profunda */
+  --wb-cabecera-2: #1F1D1A;   /* paso actual y hover en la cabecera */
+  --wb-cabecera-borde: #34312C;
+  --wb-cabecera-texto: #ECE7DF;
+  --wb-cabecera-texto-2: #AAA398;
+  --wb-cabecera-realce: #E0A867;   /* caramelo: paso actual */
 
-  /* texto: cafés (sobre los beiges de la v4.1) */
-  --wb-texto: #3B2A1E;        /* 10.6:1 */
-  --wb-texto-2: #5E4838;      /* 6.6:1 */
-  --wb-texto-3: #6B5646;      /* 5.3:1 */
+  /* texto: tres papeles */
+  --wb-texto: #ECE7DF;
+  --wb-texto-2: #AAA398;
+  --wb-texto-3: #9C958B;
 
-  /* chocolate para la acción */
-  --wb-acento: #593D23;           /* café: botones primarios (blanco encima 9.9:1) */
-  --wb-acento-hover: #47301B;
-  --wb-sobre-acento: #FFFFFF;
-  --wb-acento-texto: #593D23;     /* 7.7:1 */
-  --wb-acento-suave: rgba(89, 61, 35, .09);
-  --wb-acero: #A26B3C;            /* caramelo tostado: pistas, líneas e indicadores (no texto) */
-  --wb-acero-texto: #7A4E2E;      /* 5.5:1 */
-  --wb-acero-suave: rgba(162, 107, 60, .13);
-  --wb-foco: #593D23;
+  /* el único acento: caramelo */
+  --wb-acento: #E0A867;
+  --wb-acento-hover: #EBB97E;
+  --wb-sobre-acento: #1A1208;     /* texto oscuro sobre el acento */
+  --wb-acento-texto: #E0A867;
+  --wb-acento-suave: rgba(224, 168, 103, .12);
+  --wb-acero: #9C7449;            /* caramelo apagado: pistas, líneas e indicadores (no texto) */
+  --wb-acero-texto: #D6A574;
+  --wb-acero-suave: rgba(224, 168, 103, .10);
+  --wb-foco: #E0A867;
 
-  /* etapas */
-  --wb-c: #593D23;
-  --wb-c-suave: rgba(89, 61, 35, .09);
-  --wb-asm: #7A4E2E;
-  --wb-asm-suave: rgba(162, 107, 60, .13);
-  --wb-vhdl: #3B2A1E;
-  --wb-vhdl-suave: rgba(59, 42, 30, .07);
+  /* etapas: el código C lleva el acento; ASM y VHDL, neutros */
+  --wb-c: #E0A867;
+  --wb-c-suave: rgba(224, 168, 103, .10);
+  --wb-asm: #D9CDB9;
+  --wb-asm-suave: rgba(236, 231, 223, .06);
+  --wb-vhdl: #AAA398;
+  --wb-vhdl-suave: rgba(236, 231, 223, .05);
 
-  /* estados */
-  --wb-ok: #3F6B2A;
-  --wb-ok-fondo: rgba(63, 107, 42, .09);
-  --wb-error: #A63A26;
-  --wb-error-fondo: rgba(166, 58, 38, .08);
-  --wb-aviso: #8A5300;
-  --wb-aviso-fondo: rgba(138, 83, 0, .09);
+  /* estados (apagados para que convivan con la paleta) */
+  --wb-ok: #6CC08B;
+  --wb-ok-fondo: rgba(108, 192, 139, .10);
+  --wb-error: #EF6F65;
+  --wb-error-fondo: rgba(239, 111, 101, .10);
+  --wb-aviso: #E8C46A;
+  --wb-aviso-fondo: rgba(232, 196, 106, .10);
 
-  --wb-sombra: 0 1px 2px rgba(59, 42, 30, .06), 0 10px 28px rgba(59, 42, 30, .10);
-  --wb-sombra-suave: 0 1px 2px rgba(59, 42, 30, .05);
-  --wb-seleccion: rgba(162, 107, 60, .22);
-  --wb-barra-scroll: #CFC6B2;
+  --wb-sombra: 0 1px 0 rgba(0, 0, 0, .35), 0 16px 40px rgba(0, 0, 0, .45);
+  --wb-sombra-suave: none;
+  --wb-seleccion: rgba(224, 168, 103, .26);
+  --wb-barra-scroll: #3B3833;
 
-  /* resaltado de código (todos ≥ 4.5:1 sobre las superficies) */
-  --sx-clave: #6B3E75;
-  --sx-tipo: #2F6656;
-  --sx-numero: #A0461A;
-  --sx-cadena: #4A6B2A;
-  --sx-funcion: #593D23;
-  --sx-coment: #6B5646;
-  --sx-operador: #5E4838;
+  /* resaltado de código: el único lugar con varios tonos (todos ≥ 4.5:1 sobre --wb-panel) */
+  --sx-clave: #D3A6DC;
+  --sx-tipo: #7FC7B6;
+  --sx-numero: #EE9B7E;
+  --sx-cadena: #A9CF8C;
+  --sx-funcion: #E0A867;
+  --sx-coment: #8A847A;
+  --sx-operador: #C9C1B5;
 
   /* movimiento (emilkowalski/skills · improve-animations) */
   --wb-ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -104,7 +104,7 @@ kbd {
   display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid var(--wb-borde-fuerte); box-shadow: inset 0 -1px 0 var(--wb-borde-fuerte);
   border-radius: 4px; background: var(--wb-panel); color: var(--wb-texto-2); font: 500 11px/16px var(--wb-codigo); text-align: center;
 }
-.wb-kbd { border: 0; border-radius: 4px; padding: 0 5px; background: rgba(59, 42, 30, .07); color: inherit; font: 500 11px/18px var(--wb-codigo); }
+.wb-kbd { border: 0; border-radius: 4px; padding: 0 5px; background: var(--wb-hover); color: inherit; font: 500 11px/18px var(--wb-codigo); }
 
 /* ---------- Botones ---------- */
 .ap-btn {
@@ -122,10 +122,10 @@ kbd {
 .ap-borde { border-color: var(--wb-borde-fuerte); background: var(--wb-panel); color: var(--wb-texto); }
 .ap-btn.ap-primario {
   background: var(--wb-acento); color: var(--wb-sobre-acento); font-weight: 600; padding: 0 12px 0 14px;
-  box-shadow: 0 1px 0 rgba(59, 42, 30, .14), inset 0 1px 0 rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
 }
 .ap-btn.ap-primario:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--wb-acento-hover); color: var(--wb-sobre-acento); }
-.ap-primario .wb-kbd { background: rgba(255, 255, 255, .16); margin-left: 2px; }
+.ap-primario .wb-kbd { background: rgba(26, 18, 8, .14); margin-left: 2px; }
 .ap-flecha { display: inline-block; transition: transform var(--wb-medio) var(--wb-ease); }
 .ap-btn:hover .ap-flecha, .ap-siguiente:hover .ap-flecha { transform: translateX(3px); }
 .ap-chico { height: 28px; padding: 0 10px; gap: 6px; font-size: 12.5px; border-color: var(--wb-borde); background: var(--wb-panel); color: var(--wb-texto-2); }
@@ -176,8 +176,8 @@ kbd {
 }
 .ap-paso:hover:not([aria-disabled="true"]) { background: var(--wb-cabecera-2); color: var(--wb-cabecera-texto); }
 .ap-paso[aria-current="step"] { background: var(--wb-cabecera-2); color: var(--wb-cabecera-texto); }
-.ap-paso[aria-current="step"] b { background: var(--wb-cabecera-realce); border-color: var(--wb-cabecera-realce); color: var(--wb-texto); }
-.ap-paso.hecho b { border-color: var(--wb-cabecera-realce); color: #F3DFC4; }
+.ap-paso[aria-current="step"] b { background: var(--wb-cabecera-realce); border-color: var(--wb-cabecera-realce); color: var(--wb-sobre-acento); }
+.ap-paso.hecho b { border-color: var(--wb-cabecera-realce); color: var(--wb-cabecera-realce); }
 .ap-paso[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .ap-paso-linea { width: 28px; height: 1px; background: var(--wb-cabecera-borde); }
 .ap-cab-der { display: flex; align-items: center; justify-content: flex-end; gap: 12px; color: var(--wb-cabecera-texto-2); font-size: 12px; }
@@ -206,16 +206,16 @@ kbd {
 .ap-nombre:hover { border-color: var(--wb-borde); }
 .ap-nombre:focus { outline: none; border-color: var(--wb-acento); background: var(--wb-panel); }
 .wb-guardado { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--wb-borde-fuerte); transition: background-color var(--wb-medio) var(--wb-ease); }
-.wb-guardado[data-estado="cambios"] { background: #D97706; }
+.wb-guardado[data-estado="cambios"] { background: var(--wb-aviso); }
 .ap-destino { display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--wb-borde-fuerte); border-radius: 999px; overflow: hidden; font-size: 12.5px; }
 .ap-destino-etq { padding: 0 10px; color: var(--wb-texto-3); }
-.ap-destino-val { height: 100%; display: inline-grid; place-items: center; padding: 0 12px; background: var(--wb-cabecera); color: #FFFFFF; font-weight: 600; }
+.ap-destino-val { height: 100%; display: inline-grid; place-items: center; padding: 0 12px; background: var(--wb-acento-suave); color: var(--wb-acento-texto); font-weight: 600; }
 
 /* Selector segmentado de arquitectura con indicador deslizante */
 .wb-seg { position: relative; display: inline-flex; height: 36px; padding: 3px; background: var(--wb-hover); border: 1px solid var(--wb-borde); border-radius: 10px; }
 .wb-seg-ind {
   position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 7px; background: var(--wb-panel);
-  box-shadow: 0 1px 2px rgba(59, 42, 30, .12), 0 0 0 1px var(--wb-borde-fuerte);
+  box-shadow: 0 0 0 1px var(--wb-borde-fuerte);
   transition: transform var(--wb-medio) var(--wb-ease), width var(--wb-medio) var(--wb-ease);
 }
 .wb-seg-ind.sin-transicion { transition: none; }
@@ -262,19 +262,19 @@ body[data-dir="atras"] .ap-vista.ap-entra > main { animation: ap-entrar-izq 240m
 .ap-chip { display: block; width: 100%; height: auto; }
 .ap-punto { fill: var(--wb-borde); }
 .ap-pistas path { fill: none; stroke: var(--wb-borde-fuerte); stroke-width: 2; stroke-linejoin: round; }
-.ap-pulsos path { fill: none; stroke: var(--wb-acero); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 91; stroke-dashoffset: 100; animation: ap-pulso 1.9s linear infinite; }
+.ap-pulsos path { fill: none; stroke: var(--wb-acero); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 91; stroke-dashoffset: 100; stroke-dasharray: none; stroke-opacity: .35; }
 .ap-pulsos path:nth-child(2) { animation-delay: -.4s; stroke: var(--wb-acento); }
 .ap-pulsos path:nth-child(3) { animation-delay: -.95s; }
 .ap-pulsos path:nth-child(4) { animation-delay: -1.3s; stroke: var(--wb-acento); }
 .ap-pulsos path:nth-child(5) { animation-delay: -.7s; }
 .ap-vias circle { fill: var(--wb-panel); stroke: var(--wb-borde-fuerte); stroke-width: 1.5; }
 .ap-nodo-c rect { fill: var(--wb-panel); stroke: var(--wb-acento); stroke-width: 1.5; }
-.ap-nodo-letra { font: 700 28px var(--wb-codigo); fill: var(--wb-acento); text-anchor: middle; }
+.ap-nodo-letra { font: 600 28px var(--wb-codigo); fill: var(--wb-acento); text-anchor: middle; }
 .ap-nodo-sub { font: 500 10px var(--wb-codigo); fill: var(--wb-texto-3); text-anchor: middle; }
-.ap-pines rect { fill: #A88B70; }
+.ap-pines rect { fill: var(--wb-acero); }
 .ap-encapsulado { fill: var(--wb-cabecera-2); }
-.ap-dado { fill: var(--wb-cabecera); stroke: var(--wb-cabecera-realce); stroke-width: 1.5; animation: ap-dado 1.9s var(--wb-ease) infinite; }
-.ap-chip-nombre { font: 700 17px var(--sans); fill: var(--wb-cabecera-texto); text-anchor: middle; letter-spacing: .02em; transition: opacity var(--wb-rapido) var(--wb-ease); }
+.ap-dado { fill: var(--wb-cabecera); stroke: var(--wb-cabecera-realce); stroke-width: 1.5; }
+.ap-chip-nombre { font: 600 17px var(--sans); fill: var(--wb-cabecera-texto); text-anchor: middle; transition: opacity var(--wb-rapido) var(--wb-ease); }
 .ap-chip-sub { font: 500 9.5px var(--wb-codigo); fill: var(--wb-cabecera-texto-2); text-anchor: middle; transition: opacity var(--wb-rapido) var(--wb-ease); }
 .ap-cambiando :is(.ap-chip-nombre, .ap-chip-sub) { opacity: 0; }
 .ap-datos { margin: 0; padding: 6px 16px; }
@@ -287,7 +287,7 @@ body[data-dir="atras"] .ap-vista.ap-entra > main { animation: ap-entrar-izq 240m
 /* ---------- Página 2: pipeline vertical + visor protagonista ---------- */
 .ap-p2 { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding: 20px; min-height: 0; }
 .ap-pipeline { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; align-self: start; max-height: 100%; overflow: auto; }
-.ap-pipeline-titulo { margin: 4px 8px 10px; color: var(--wb-texto-3); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.ap-pipeline-titulo { margin: 4px 8px 10px; color: var(--wb-texto-3); font-size: 12px; font-weight: 500; }
 .ap-pipeline button, .ap-siguiente {
   position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 10px;
   border: 1px solid transparent; border-radius: var(--wb-r); background: transparent; color: var(--wb-texto-2);
@@ -318,7 +318,7 @@ body[data-dir="atras"] .ap-vista.ap-entra > main { animation: ap-entrar-izq 240m
 .ap-pipeline button.hecha .ap-paso-n { border-color: var(--wb-acero); background: var(--wb-acero-suave); color: var(--wb-acero-texto); }
 .ap-pipeline button.hecha .ap-paso-n b { visibility: hidden; }
 .ap-pipeline button.hecha .ap-paso-n .wb-i:first-of-type { visibility: visible; }
-.ap-pipeline button[aria-selected="true"] .ap-paso-n { border-color: var(--wb-acento); background: var(--wb-acento); color: #FFFFFF; }
+.ap-pipeline button[aria-selected="true"] .ap-paso-n { border-color: var(--wb-acento); background: var(--wb-acento); color: var(--wb-sobre-acento); }
 .ap-pipeline button.fallo { color: var(--wb-error); }
 .ap-pipeline button.fallo .ap-paso-n { border-color: var(--wb-error); background: var(--wb-error-fondo); color: var(--wb-error); }
 .ap-pipeline button.fallo .ap-paso-n b { visibility: hidden; }
@@ -395,7 +395,7 @@ body[data-dir="atras"] .ap-vista.ap-entra > main { animation: ap-entrar-izq 240m
 .ap-ondas-etq { display: grid; grid-template-rows: 30px 30px 26px; padding: 8px 0; border-right: 1px solid var(--wb-borde); font: 600 10.5px var(--wb-codigo); color: var(--wb-texto-3); text-align: center; align-items: center; }
 .ap-ondas-vent { position: relative; overflow: hidden; padding: 8px 0; }
 .ap-ondas-svg { display: block; height: 84px; width: 1280px; }
-.ap-ondas-mov { animation: ap-ondas 6s linear infinite; }
+.ap-ondas-mov { animation: none; }
 .ap-clk { fill: none; stroke: var(--wb-acento); stroke-width: 1.75; stroke-linejoin: round; }
 .ap-we { fill: none; stroke: var(--wb-acero); stroke-width: 1.75; stroke-linejoin: round; }
 .ap-bus { fill: var(--wb-acero-suave); stroke: var(--wb-acero); stroke-width: 1.25; }
@@ -412,7 +412,7 @@ body[data-dir="atras"] .ap-vista.ap-entra > main { animation: ap-entrar-izq 240m
 /* ---------- Transición de compilación: compuertas y bits ---------- */
 .ap-transicion {
   position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none;
-  background: rgba(244, 241, 236, .72); opacity: 0; visibility: hidden;
+  background: rgba(19, 18, 16, .72); opacity: 0; visibility: hidden;
   transition: opacity 150ms var(--wb-ease), visibility 0s linear 150ms;
 }
 .ap-transicion.activa { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 120ms var(--wb-ease), visibility 0s; }
@@ -437,7 +437,7 @@ body[data-dir="atras"] .ap-vista.ap-entra > main { animation: ap-entrar-izq 240m
 /* ---------- Consola: cajón sobre la barra de estado (no empuja el contenido) ---------- */
 .wb-consola {
   position: fixed; left: 0; right: 0; bottom: var(--wb-alto-estado); z-index: 40; display: flex; flex-direction: column;
-  height: min(36vh, 300px); background: var(--wb-panel); border-top: 1px solid var(--wb-borde-fuerte); box-shadow: 0 -8px 24px rgba(59, 42, 30, .10);
+  height: min(36vh, 300px); background: var(--wb-panel); border-top: 1px solid var(--wb-borde-fuerte); box-shadow: none;
   transform: translateY(calc(100% + var(--wb-alto-estado))); visibility: hidden;
   transition: transform 220ms var(--wb-ease-cajon), visibility 0s linear 220ms;
 }
@@ -516,11 +516,11 @@ body[data-dir="atras"] .ap-vista.ap-entra > main { animation: ap-entrar-izq 240m
 .sitio-nav { background: var(--wb-fondo); }
 .logo { background: var(--wb-cabecera); color: var(--wb-cabecera-realce); border: 0; }
 .arq, .arq-riscv, .arq-arm, .arq-mips { border: 1px solid var(--wb-borde); background: var(--wb-panel); color: var(--wb-texto); box-shadow: none; }
-.arq:hover { box-shadow: var(--wb-sombra); border-color: var(--wb-borde-fuerte); }
+.arq:hover { box-shadow: none; border-color: var(--wb-borde-fuerte); background: var(--wb-elevado); }
 .sitio .arq-codigo { background: var(--wb-fondo); border: 1px solid var(--wb-borde); }
 .arq-datos span { background: var(--wb-hover); }
 .arq-nombre { color: var(--wb-acento); }
-.tarjeta-pen:hover { box-shadow: var(--wb-sombra); }
+.tarjeta-pen:hover { box-shadow: none; border-color: var(--wb-borde-fuerte); }
 
 /* ---------- Animaciones ---------- */
 @keyframes wb-girar { to { transform: rotate(360deg); } }
