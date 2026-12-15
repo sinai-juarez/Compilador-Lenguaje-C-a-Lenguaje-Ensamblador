@@ -1,0 +1,574 @@
+% Tarjeta 3: guía visual de toda la página del compilador, una pantalla por hoja.
+% Generada con una tabla de datos; se compila con LuaLaTeX:   lualatex Tarjeta3.tex
+\documentclass[10pt]{article}
+
+\usepackage[letterpaper,landscape,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{xcolor,graphicx,tikz}
+\usetikzlibrary{shapes.symbols,arrows.meta,calc,shadows}
+
+\setmainfont{IBMPlexSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{IBMPlexMono}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,Scale=0.92]
+\newfontfamily\titulo{NotoSerifDisplay-ExtraBold.ttf}[Path=fuentes/]
+
+% Paleta del tema claro de la página (docs/css/workbench.css): crema y oliva
+\definecolor{tinta}{HTML}{26281F}
+\definecolor{boton}{HTML}{2F3526}
+\definecolor{oliva}{HTML}{56633D}
+\definecolor{acento}{HTML}{8B9A6E}
+\definecolor{fondo}{HTML}{F7F2EB}
+\definecolor{panel}{HTML}{FDFBF7}
+\definecolor{barra}{HTML}{F2ECE2}
+\definecolor{texto}{HTML}{26281F}
+\definecolor{texto2}{HTML}{565949}
+\definecolor{nubeA}{HTML}{F5F1E8}
+\definecolor{nubeB}{HTML}{DFD7C4}
+
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\newcommand{\num}[1]{\tikz[baseline=(n.base)]\node[circle,fill=boton,text=fondo,font=\bfseries\scriptsize,
+  inner sep=0pt,minimum size=12pt](n){#1};}
+
+\tikzset{
+  nube/.style={cloud,cloud puffs=13,cloud puff arc=118,aspect=1.7,inner sep=-3pt,
+               inner color=nubeA,outer color=nubeB,draw=none},
+  flecha/.style={-{Stealth[length=2.6mm,width=2.2mm]},line width=1.1pt,draw=oliva},
+  marca/.style={circle,fill=boton,draw=fondo,line width=1.2pt,text=fondo,font=\bfseries\small,
+                inner sep=0pt,minimum size=17pt},
+}
+
+% Título, subtítulo y pie de cada hoja
+\newcommand{\encabezado}[3]{%
+  \useasboundingbox (0,0) rectangle (27.94,21.59);
+  \node[font=\titulo\fontsize{24}{28}\selectfont,text=boton] at (13.97,0.95) {#1};
+  \node[font=\normalsize,text=oliva] at (13.97,1.9) {#2};
+  \node[anchor=west,font=\footnotesize,text=texto2] at (0.6,21.3) {Compilador de C a ensamblador · Guía visual de la página};
+  \node[anchor=east,font=\footnotesize,text=texto2] at (27.34,21.3) {Hoja #3 de 10};}
+
+% Monitor con una captura de 2880 x 1800 px
+\newcommand{\monitor}[1]{%
+  \shade[rounded corners=14pt,top color=boton!80,bottom color=boton!55!acento,drop shadow={opacity=0.25}]
+    (5.25,5.65) rectangle (22.7,17.05);
+  \fill[fondo,rounded corners=3pt] (5.83,6.28) rectangle (22.17,16.51);
+  \node[anchor=north west,inner sep=0pt] at (5.85,6.3) {\includegraphics[width=16.3cm]{img/#1}};}
+
+\begin{document}
+\color{texto}
+
+% =============================================================================================
+%  HOJA 1: mapa de la página
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm,
+    mini/.style={inner sep=0pt,draw=acento,line width=0.8pt,rounded corners=2pt},
+    via/.style={-{Stealth[length=2.4mm,width=2mm]},line width=1.1pt,draw=oliva,rounded corners=8pt},
+    etq/.style={font=\footnotesize,text=texto2,fill=fondo,inner sep=1.5pt,align=center}]
+  \fill[fondo] (0,0) rectangle (27.94,21.59);
+  \encabezado{Cómo usar la página del compilador}{Un recorrido por todas sus pantallas: qué hace cada parte y a dónde lleva}{1}
+
+  % Cada pantalla: miniatura, número de hoja, nombre y una línea
+  \newcommand{\pant}[6]{% nombre del nodo, (x,y) arriba a la izquierda, imagen, hoja, título, texto
+    \node[mini,anchor=north west] (#1) at #2 {\includegraphics[width=4.4cm]{img/#3}};
+    \node[anchor=north west,text width=4.4cm,inner sep=0pt,font=\small,align=left] at ($(#1.south west)+(0,0.18)$)
+      {\num{#4}\hspace{3pt}{\bfseries\color{tinta}#5}\\[1pt]{\footnotesize\color{texto2}#6}};}
+
+  \pant{inicio}{(0.9,8.6)}{inicio.png}{2}{La portada}{Qué es el compilador y a dónde ir.}
+  \pant{guia}{(6.6,3.6)}{guia-compilar.png}{4}{La guía paso a paso}{De la pregunta inicial hasta el VHDL.}
+  \pant{ejemplos}{(6.6,8.6)}{ejemplos.png}{6}{Los ejemplos}{18 programas con su flujo y su ruta.}
+  \pant{mios}{(6.6,13.6)}{mis-programas.png}{10}{Mis programas}{Los que guardas en el navegador.}
+  \pant{editor}{(12.3,8.6)}{editor.png}{7}{1 · El editor}{Escribir el código y elegir el procesador.}
+  \pant{compilado}{(18.0,3.6)}{compilado-tac.png}{8}{2 · La compilación}{Lo que produjo cada etapa.}
+  \pant{vhdl}{(18.0,13.6)}{vhdl.png}{9}{3 · El VHDL}{El archivo para el procesador.}
+
+  % Caminos entre pantallas
+  \draw[via] (inicio.north) |- node[etq,pos=0.75] {Abrir editor} (guia.west);
+  \draw[via] (inicio.east) -- node[etq,above=2pt] {Ejemplos} (ejemplos.west);
+  \draw[via] (inicio.south) |- node[etq,pos=0.75] {Mis programas} (mios.west);
+  \draw[via] (ejemplos.east) -- node[etq,above=2pt] {Abrir en\\el editor} (editor.west);
+  \draw[via] (mios.east) -| node[etq,pos=0.3] {Abrir} ($(editor.south)+(-0.8,1.45)$);
+  \draw[via] (editor.north) |- node[etq,pos=0.75] {Compilar} (compilado.west);
+  \draw[via] (compilado.south) -- node[etq,right=3pt,align=left] {Ver código\\VHDL} ($(vhdl.north)+(0,-0.02)$);
+  \draw[via,dashed] (guia.north) -- ++(0,-0.55) -| node[etq,pos=0.25] {la guía recorre los mismos pasos, una pantalla a la vez}
+    ($(compilado.north)+(0,0.0)$);
+
+  % Los tres pasos del editor
+  \node[anchor=north west,text width=4.9cm,font=\small,align=left] at (23.0,8.6) {%
+    {\bfseries\color{tinta}Los tres pasos}\\[3pt]
+    Arriba del editor siempre se ve en qué paso vas:\\[4pt]
+    \num{1}\ Código C\\[3pt] \num{2}\ Compilación\\[3pt] \num{3}\ VHDL\\[6pt]
+    {\color{texto2}En las hojas siguientes, cada número oscuro sobre la pantalla corresponde a la nube con
+    el mismo número.}};
+\end{tikzpicture}
+
+\newpage
+% =============================================================================================
+%  HOJA 2: La portada
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{La portada}{Lo primero que se ve al abrir la página: qué es el compilador y a dónde ir}{2}
+  \monitor{inicio.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (371,118) {1};
+    \node[marca] (m2) at (2101,118) {2};
+    \node[marca] (m3) at (2262,118) {3};
+    \node[marca] (m4) at (600,470) {4};
+    \node[marca] (m5) at (215,1115) {5};
+    \node[marca] (m6) at (508,1115) {6};
+    \node[marca] (m7) at (560,1253) {7};
+    \node[marca] (m8) at (1720,700) {8};
+    \node[marca] (m9) at (1215,1250) {9};
+  \end{scope}
+  \node[nube] (n1) at (4.50,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}Menú del sitio}\\[1pt]
+    \emph{Inicio}, \emph{Ejemplos} (con cuántos hay) y \emph{Mis programas}. Está arriba en todas las pantallas del sitio.\end{minipage}};
+  \node[nube] (n2) at (16.95,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Modo claro u oscuro}\\[1pt]
+    La luna o el sol cambia los colores. Si no eliges, la página sigue el modo de tu sistema.\end{minipage}};
+  \node[nube] (n3) at (23.30,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Abrir editor}\\[1pt]
+    Abre la guía paso a paso. Si ya elegiste ir directo al editor, te lleva al editor.\end{minipage}};
+  \node[nube] (n4) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Presentación}\\[1pt]
+    Qué hace el compilador y para qué procesador genera el VHDL, con enlace a su repositorio.\end{minipage}};
+  \node[nube] (n5) at (2.50,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Elegir arquitectura}\\[1pt]
+    Baja a las tarjetas de RISC-V, ARM y MIPS; cada una abre el editor con ese procesador.\end{minipage}};
+  \node[nube] (n6) at (4.50,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Cómo funciona}\\[1pt]
+    Baja a las seis etapas del compilador, el C que acepta y cómo simular o emular el resultado.\end{minipage}};
+  \node[nube] (n7) at (10.65,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}Ver el diagrama completo}\\[1pt]
+    Abre el dibujo del procesador en grande, en el color del modo que estés usando.\end{minipage}};
+  \node[nube] (n8) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}El procesador}\\[1pt]
+    El RISC-V con Pipelining: cinco etapas (IF, ID, EX, MEM y WB), unidad de riesgos y de adelantamiento.\end{minipage}};
+  \node[nube] (n9) at (16.95,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{9}\hspace{3pt}{\small\bfseries\color{tinta}Cómo leer el diagrama}\\[1pt]
+    Datos, control, adelantamiento y riesgos tienen su propio trazo; los recuadros muestran instrucciones de ejemplo.\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend right=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend left=10] (m4);
+  \draw[flecha] (n5) to[bend right=10] (m5);
+  \draw[flecha] (n6) to[bend left=10] (m6);
+  \draw[flecha] (n7) to[bend left=10] (m7);
+  \draw[flecha] (n8) to[bend right=10] (m8);
+  \draw[flecha] (n9) to[bend right=10] (m9);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 3: La portada, más abajo
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{La portada, más abajo}{Al bajar aparecen los tres procesadores y cómo funciona el compilador}{3}
+  \monitor{inicio-arq.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (700,169) {1};
+    \node[marca] (m2) at (60,520) {2};
+    \node[marca] (m3) at (1200,438) {3};
+    \node[marca] (m4) at (1900,438) {4};
+    \node[marca] (m5) at (920,627) {5};
+    \node[marca] (m6) at (420,797) {6};
+    \node[marca] (m7) at (1050,960) {7};
+    \node[marca] (m8) at (900,1353) {8};
+  \end{scope}
+  \node[nube] (n1) at (10.65,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}Arquitecturas destino}\\[1pt]
+    Los tres procesadores para los que traduce el compilador. Se puede cambiar después en el editor.\end{minipage}};
+  \node[nube] (n2) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}RISC-V}\\[1pt]
+    Usa solo las instrucciones del procesador RISC-V con Pipelining, el que corre el VHDL.\end{minipage}};
+  \node[nube] (n3) at (16.95,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}ARM}\\[1pt]
+    La de casi todos los celulares. Su ensamblador se prueba en CPUlator.\end{minipage}};
+  \node[nube] (n4) at (23.30,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}MIPS}\\[1pt]
+    La de los libros de Arquitectura de Computadoras. Corre en SPIM, MARS y QtSpim.\end{minipage}};
+  \node[nube] (n5) at (2.50,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Una instrucción de muestra}\\[1pt]
+    Cómo se ve una suma en cada ensamblador, con los nombres de sus registros.\end{minipage}};
+  \node[nube] (n6) at (4.50,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Abrir con ese procesador}\\[1pt]
+    Toda la tarjeta es un botón: abre el editor con esa arquitectura ya elegida.\end{minipage}};
+  \node[nube] (n7) at (10.65,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}El VHDL siempre es RISC-V}\\[1pt]
+    Aunque compiles para ARM o MIPS, la ROM lleva la versión RISC-V de tu programa.\end{minipage}};
+  \node[nube] (n8) at (16.95,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}Lo que sigue}\\[1pt]
+    Las seis etapas, el C que acepta, cómo simular en Active-HDL, los emuladores y \emph{Compile su programa}.\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend left=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend right=10] (m4);
+  \draw[flecha] (n5) to[bend right=10] (m5);
+  \draw[flecha] (n6) to[bend left=10] (m6);
+  \draw[flecha] (n7) to[bend left=10] (m7);
+  \draw[flecha] (n8) to[bend right=10] (m8);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 4: La guía paso a paso
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{La guía paso a paso}{Para quien usa el compilador por primera vez: una pregunta y luego una pantalla a la vez}{4}
+  \monitor{guia.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (1470,265) {1};
+    \node[marca] (m2) at (590,420) {2};
+    \node[marca] (m3) at (1830,420) {3};
+    \node[marca] (m4) at (800,632) {4};
+    \node[marca] (m5) at (1490,632) {5};
+    \node[marca] (m6) at (1570,762) {6};
+  \end{scope}
+  \node[nube] (n1) at (16.95,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}¿Qué desea hacer?}\\[1pt]
+    La guía empieza con una pregunta y después te lleva una pantalla a la vez.\end{minipage}};
+  \node[nube] (n2) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Probar con un ejemplo}\\[1pt]
+    Eliges uno de los 18 programas ya escritos y ves cómo se traduce.\end{minipage}};
+  \node[nube] (n3) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Escribir mi propio código}\\[1pt]
+    Empiezas con un programa corto de muestra y lo cambias como quieras.\end{minipage}};
+  \node[nube] (n4) at (4.50,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Pasos con un ejemplo}\\[1pt]
+    1~elegir el ejemplo, 2~la arquitectura, 3~compilar, 4~revisar el resultado y 5~descargar el VHDL.\end{minipage}};
+  \node[nube] (n5) at (23.30,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Pasos con tu código}\\[1pt]
+    Igual, pero el primer paso es escribir el programa. Si tiene un error, la guía te dice en qué línea.\end{minipage}};
+  \node[nube] (n6) at (16.95,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Ir al editor completo}\\[1pt]
+    Si ya conoces el compilador, te saltas la guía. La página recuerda tu elección.\end{minipage}};
+  \draw[flecha] (n1) to[bend right=10] (m1);
+  \draw[flecha] (n2) to[bend left=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend left=10] (m4);
+  \draw[flecha] (n5) to[bend right=10] (m5);
+  \draw[flecha] (n6) to[bend right=10] (m6);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 5: La guía, en marcha
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{La guía, en marcha}{Así se ve cada paso; aquí, el paso 3: compilar el programa}{5}
+  \monitor{guia-compilar.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (640,169) {1};
+    \node[marca] (m2) at (2010,169) {2};
+    \node[marca] (m3) at (1050,332) {3};
+    \node[marca] (m4) at (1473,270) {4};
+    \node[marca] (m5) at (1580,600) {5};
+    \node[marca] (m6) at (2060,1077) {6};
+    \node[marca] (m7) at (420,1190) {7};
+    \node[marca] (m8) at (420,1332) {8};
+    \node[marca] (m9) at (1680,1442) {9};
+  \end{scope}
+  \node[nube] (n1) at (4.50,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}En qué paso vas}\\[1pt]
+    Paso 3 de 5. La barra marca los cinco pasos; los que ya pasaste quedan marcados.\end{minipage}};
+  \node[nube] (n2) at (23.30,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Salir de la guía}\\[1pt]
+    Te lleva al editor completo con el mismo programa.\end{minipage}};
+  \node[nube] (n3) at (10.65,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Qué hacer aquí}\\[1pt]
+    Cada pantalla dice en una o dos líneas qué hacer en ese paso.\end{minipage}};
+  \node[nube] (n4) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Los otros pasos}\\[1pt]
+    Elegir la arquitectura, revisar el ensamblador (copiar, descargar o emular) y descargar el VHDL.\end{minipage}};
+  \node[nube] (n5) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Tu programa y el procesador}\\[1pt]
+    El dibujo muestra tu archivo y el procesador elegido; se anima mientras compila.\end{minipage}};
+  \node[nube] (n6) at (25.45,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Compilar}\\[1pt]
+    Un botón grande. Al terminar, la guía pasa sola al resultado.\end{minipage}};
+  \node[nube] (n7) at (2.50,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}Las seis etapas}\\[1pt]
+    Se marcan una por una. Si hay un error, la etapa queda en rojo y te dice la línea.\end{minipage}};
+  \node[nube] (n8) at (4.50,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}Ver el código}\\[1pt]
+    Despliega el programa que se va a compilar sin salir de la guía.\end{minipage}};
+  \node[nube] (n9) at (16.95,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{9}\hspace{3pt}{\small\bfseries\color{tinta}Anterior y siguiente}\\[1pt]
+    Avanzas cuando el paso está listo; aquí el botón dice \emph{Ver el resultado}.\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend right=10] (m2);
+  \draw[flecha] (n3) to[bend left=10] (m3);
+  \draw[flecha] (n4) to[bend left=15] (m4);
+  \draw[flecha] (n5) to[bend right=10] (m5);
+  \draw[flecha] (n6) to[bend right=10] (m6);
+  \draw[flecha] (n7) to[bend right=10] (m7);
+  \draw[flecha] (n8) to[bend left=10] (m8);
+  \draw[flecha] (n9) to[bend right=10] (m9);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 6: Los ejemplos
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{Los ejemplos}{Los 18 programas de prueba, cada uno con lo que calcula y cómo recorre el procesador}{6}
+  \monitor{ejemplos.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (515,118) {1};
+    \node[marca] (m2) at (620,283) {2};
+    \node[marca] (m3) at (2090,188) {3};
+    \node[marca] (m4) at (120,430) {4};
+    \node[marca] (m5) at (470,650) {5};
+    \node[marca] (m6) at (1780,480) {6};
+    \node[marca] (m7) at (1760,1100) {7};
+    \node[marca] (m8) at (1600,1310) {8};
+  \end{scope}
+  \node[nube] (n1) at (4.50,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}La galería}\\[1pt]
+    Los programas con los que se probó el compilador. El número dice cuántos hay.\end{minipage}};
+  \node[nube] (n2) at (10.65,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Pasa el cursor}\\[1pt]
+    La fila se abre sola al pasar el cursor (o al tocarla) y muestra los detalles.\end{minipage}};
+  \node[nube] (n3) at (23.30,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Entrada y salida}\\[1pt]
+    Cada fila resume los valores del código y lo que devuelve main.\end{minipage}};
+  \node[nube] (n4) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Qué hace}\\[1pt]
+    Una descripción, la entrada, la salida esperada, el archivo y cuántas líneas tiene.\end{minipage}};
+  \node[nube] (n5) at (2.50,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Abrir en el editor}\\[1pt]
+    Carga el programa en el editor para compilarlo o cambiarlo.\end{minipage}};
+  \node[nube] (n6) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Flujo del algoritmo}\\[1pt]
+    Un dibujo de lo que calcula: aquí el factorial, las llamadas de fib y los pasos del MCD.\end{minipage}};
+  \node[nube] (n7) at (25.45,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}Ruta en el procesador}\\[1pt]
+    Qué partes del RISC-V con Pipelining usa el programa: ALU, memoria de datos y saltos.\end{minipage}};
+  \node[nube] (n8) at (16.95,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}Medido en el simulador}\\[1pt]
+    Qué tanto usa cada tipo de instrucción, cuántas ejecuta, cuánto ocupa en la ROM y el resultado.\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend left=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend left=10] (m4);
+  \draw[flecha] (n5) to[bend right=10] (m5);
+  \draw[flecha] (n6) to[bend right=10] (m6);
+  \draw[flecha] (n7) to[bend right=10] (m7);
+  \draw[flecha] (n8) to[bend right=10] (m8);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 7: Paso 1: el editor
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{Paso 1: el editor}{Donde se escribe o se abre el programa en C y se elige el procesador}{7}
+  \monitor{editor.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (105,215) {1};
+    \node[marca] (m2) at (790,215) {2};
+    \node[marca] (m3) at (1650,46) {3};
+    \node[marca] (m4) at (1840,215) {4};
+    \node[marca] (m5) at (2220,215) {5};
+    \node[marca] (m6) at (2340,1180) {6};
+    \node[marca] (m7) at (700,1180) {7};
+    \node[marca] (m8) at (500,1489) {8};
+    \node[marca] (m9) at (2235,1440) {9};
+  \end{scope}
+  \node[nube] (n1) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}Inicio y guía}\\[1pt]
+    \emph{Inicio} regresa a la portada; \emph{Guía paso a paso} te acompaña hasta el VHDL.\end{minipage}};
+  \node[nube] (n2) at (4.50,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Selecciona o escribe tu código}\\[1pt]
+    Abre uno de los 18 ejemplos o tus programas desde el menú \emph{Programas}.\end{minipage}};
+  \node[nube] (n3) at (16.95,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Etapas del proceso}\\[1pt]
+    Te indica en qué paso vas: 1~el código, 2~la compilación y 3~el VHDL.\end{minipage}};
+  \node[nube] (n4) at (23.30,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Elige el procesador}\\[1pt]
+    RISC-V, ARM o MIPS. Cambian los registros y el ensamblador; el VHDL siempre es RISC-V.\end{minipage}};
+  \node[nube] (n5) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Ejecuta el compilador}\\[1pt]
+    Pasa tu código por todas las fases. También con Ctrl\,+\,Enter.\end{minipage}};
+  \node[nube] (n6) at (25.45,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Panel del procesador}\\[1pt]
+    Cuántos registros tiene el destino y qué archivos vas a obtener.\end{minipage}};
+  \node[nube] (n7) at (4.50,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}Área de edición}\\[1pt]
+    Con colores y números de línea. \emph{Guardar} lo deja en el navegador y \emph{.c} lo descarga.\end{minipage}};
+  \node[nube] (n8) at (10.65,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}Consola}\\[1pt]
+    Abajo se ve si el compilador está listo; la consola muestra errores y avisos con su línea.\end{minipage}};
+  \node[nube] (n9) at (23.30,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{9}\hspace{3pt}{\small\bfseries\color{tinta}Atajos}\\[1pt]
+    Ctrl\,+\,Enter compila, Ctrl\,+\,F busca, Ctrl\,+\,/ comenta y Esc cierra menús.\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend left=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend right=10] (m4);
+  \draw[flecha] (n5) to[bend left=10] (m5);
+  \draw[flecha] (n6) to[bend right=10] (m6);
+  \draw[flecha] (n7) to[bend left=10] (m7);
+  \draw[flecha] (n8) to[bend left=10] (m8);
+  \draw[flecha] (n9) to[bend right=10] (m9);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 8: Paso 2: la compilación
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{Paso 2: la compilación}{Lo que produjo cada etapa del compilador, una por una}{8}
+  \monitor{compilado-tac.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (310,205) {1};
+    \node[marca] (m2) at (1010,138) {2};
+    \node[marca] (m3) at (1700,251) {3};
+    \node[marca] (m4) at (2252,205) {4};
+    \node[marca] (m5) at (440,600) {5};
+    \node[marca] (m6) at (440,917) {6};
+    \node[marca] (m7) at (2010,320) {7};
+    \node[marca] (m8) at (2300,320) {8};
+    \node[marca] (m9) at (1300,900) {9};
+    \node[marca] (m10) at (900,1489) {10};
+  \end{scope}
+  \node[nube] (n1) at (4.50,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}Volver al código}\\[1pt]
+    Regresa al editor para cambiar el programa y compilar otra vez.\end{minipage}};
+  \node[nube] (n2) at (10.65,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Qué se compiló}\\[1pt]
+    La arquitectura, cuánto tardó y el nombre del archivo.\end{minipage}};
+  \node[nube] (n3) at (16.95,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Lo que produjo la etapa}\\[1pt]
+    Un título y una línea que explica qué es; aquí, el código de tres direcciones.\end{minipage}};
+  \node[nube] (n4) at (23.30,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Paso 3: VHDL}\\[1pt]
+    Pasa a la pantalla del VHDL con tu programa en la ROM.\end{minipage}};
+  \node[nube] (n5) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Las etapas}\\[1pt]
+    Clic en cada una: tokens, árbol, tipos, TAC, ensamblador y código máquina. También con las flechas.\end{minipage}};
+  \node[nube] (n6) at (2.50,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}La séptima etapa}\\[1pt]
+    El VHDL se genera en el paso 3.\end{minipage}};
+  \node[nube] (n7) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}Copiar y descargar}\\[1pt]
+    Copia el texto de la etapa o descarga el ensamblador (\texttt{.s} o \texttt{.asm}).\end{minipage}};
+  \node[nube] (n8) at (25.45,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}Emular}\\[1pt]
+    Abre CPUlator o Venus con tu código ya cargado; también lo copia al portapapeles.\end{minipage}};
+  \node[nube] (n9) at (16.95,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{9}\hspace{3pt}{\small\bfseries\color{tinta}El resultado}\\[1pt]
+    Con colores. El árbol sintáctico se dibuja y se puede mover, acercar y plegar.\end{minipage}};
+  \node[nube] (n10) at (4.50,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{10}\hspace{3pt}{\small\bfseries\color{tinta}Estado}\\[1pt]
+    Si compiló, en cuánto tiempo y cuántos avisos hubo; un clic abre la consola.\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend left=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend right=10] (m4);
+  \draw[flecha] (n5) to[bend left=10] (m5);
+  \draw[flecha] (n6) to[bend right=10] (m6);
+  \draw[flecha] (n7) to[bend left=10] (m7);
+  \draw[flecha] (n8) to[bend right=10] (m8);
+  \draw[flecha] (n9) to[bend right=10] (m9);
+  \draw[flecha] (n10) to[bend left=10] (m10);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 9: Paso 3: el VHDL
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{Paso 3: el VHDL}{El archivo para correr el programa en el procesador RISC-V con Pipelining}{9}
+  \monitor{vhdl.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (515,205) {1};
+    \node[marca] (m2) at (700,268) {2};
+    \node[marca] (m3) at (1998,205) {3};
+    \node[marca] (m4) at (2257,205) {4};
+    \node[marca] (m5) at (1000,525) {5};
+    \node[marca] (m6) at (1683,540) {6};
+    \node[marca] (m7) at (900,676) {7};
+    \node[marca] (m8) at (1200,1085) {8};
+    \node[marca] (m9) at (1100,1230) {9};
+  \end{scope}
+  \node[nube] (n1) at (4.50,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}Regresar}\\[1pt]
+    Vuelve al código C o a la compilación.\end{minipage}};
+  \node[nube] (n2) at (10.65,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Para qué procesador}\\[1pt]
+    Usa el \texttt{Procesador.vhd} del repositorio sin modificarlo, con esta ROM y esta RAM.\end{minipage}};
+  \node[nube] (n3) at (16.95,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Copiar VHDL}\\[1pt]
+    Copia todo el archivo para pegarlo en tu proyecto.\end{minipage}};
+  \node[nube] (n4) at (23.30,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Descargar .vhd}\\[1pt]
+    Baja \texttt{programa\_riscv.vhd}, listo para Active-HDL o GHDL.\end{minipage}};
+  \node[nube] (n5) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Datos del archivo}\\[1pt]
+    Nombre, líneas, tamaño y arquitectura (RV32I).\end{minipage}};
+  \node[nube] (n6) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Las señales}\\[1pt]
+    Una ilustración del reloj, el bus y la escritura, como se ven al simular.\end{minipage}};
+  \node[nube] (n7) at (2.50,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}Un solo archivo}\\[1pt]
+    La ROM del programa, la RAM de datos, el testbench y la \texttt{configuration}.\end{minipage}};
+  \node[nube] (n8) at (10.65,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}Cómo simularlo}\\[1pt]
+    El inicio del archivo trae los pasos para Active-HDL y para GHDL.\end{minipage}};
+  \node[nube] (n9) at (23.30,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{9}\hspace{3pt}{\small\bfseries\color{tinta}Qué esperar}\\[1pt]
+    Con \texttt{run -all}, el resultado de main sale en la consola, en \texttt{x10} y en la palabra 0 de la RAM.\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend left=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend right=10] (m4);
+  \draw[flecha] (n5) to[bend right=10] (m5);
+  \draw[flecha] (n6) to[bend right=10] (m6);
+  \draw[flecha] (n7) to[bend right=10] (m7);
+  \draw[flecha] (n8) to[bend left=10] (m8);
+  \draw[flecha] (n9) to[bend right=10] (m9);
+\end{tikzpicture}
+\newpage
+% =============================================================================================
+%  HOJA 10: Mis programas
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm]
+  \encabezado{Mis programas}{Tus programas guardados, para abrirlos otro día}{10}
+  \monitor{mis-programas.png}
+  \begin{scope}[shift={(5.85,6.3)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (330,198) {1};
+    \node[marca] (m2) at (727,118) {2};
+    \node[marca] (m3) at (1260,336) {3};
+    \node[marca] (m4) at (40,421) {4};
+    \node[marca] (m5) at (520,472) {5};
+    \node[marca] (m6) at (790,421) {6};
+    \node[marca] (m7) at (560,560) {7};
+    \node[marca] (m8) at (538,890) {8};
+  \end{scope}
+  \node[nube] (n1) at (4.50,4.20) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{1}\hspace{3pt}{\small\bfseries\color{tinta}Volver al inicio}\\[1pt]
+    Regresa a la portada.\end{minipage}};
+  \node[nube] (n2) at (10.65,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{2}\hspace{3pt}{\small\bfseries\color{tinta}Cuántos tienes}\\[1pt]
+    El número junto a \emph{Mis programas} cuenta los guardados.\end{minipage}};
+  \node[nube] (n3) at (16.95,4.15) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{3}\hspace{3pt}{\small\bfseries\color{tinta}Solo en tu navegador}\\[1pt]
+    Nadie más los ve, y siguen ahí cuando vuelves a abrir la página.\end{minipage}};
+  \node[nube] (n4) at (2.50,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{4}\hspace{3pt}{\small\bfseries\color{tinta}Guardar programa actual}\\[1pt]
+    Guarda lo que está en el editor con el nombre que le pongas.\end{minipage}};
+  \node[nube] (n5) at (2.50,13.80) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{5}\hspace{3pt}{\small\bfseries\color{tinta}Abrir archivo .c}\\[1pt]
+    Carga un programa de tu computadora al editor.\end{minipage}};
+  \node[nube] (n6) at (25.45,8.90) {\begin{minipage}{3.4cm}\centering\footnotesize
+    \num{6}\hspace{3pt}{\small\bfseries\color{tinta}Nuevo}\\[1pt]
+    Empieza un programa nuevo en el editor.\end{minipage}};
+  \node[nube] (n7) at (4.50,18.95) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{7}\hspace{3pt}{\small\bfseries\color{tinta}Vista previa}\\[1pt]
+    Las primeras líneas del programa. Un clic lo abre en el editor.\end{minipage}};
+  \node[nube] (n8) at (10.65,19.10) {\begin{minipage}{4.1cm}\centering\footnotesize
+    \num{8}\hspace{3pt}{\small\bfseries\color{tinta}Renombrar y borrar}\\[1pt]
+    El lápiz cambia el nombre y el bote lo borra (antes pregunta).\end{minipage}};
+  \draw[flecha] (n1) to[bend left=10] (m1);
+  \draw[flecha] (n2) to[bend left=10] (m2);
+  \draw[flecha] (n3) to[bend right=10] (m3);
+  \draw[flecha] (n4) to[bend left=10] (m4);
+  \draw[flecha] (n5) to[bend right=10] (m5);
+  \draw[flecha] (n6) to[bend right=10] (m6);
+  \draw[flecha] (n7) to[bend left=10] (m7);
+  \draw[flecha] (n8) to[bend left=10] (m8);
+\end{tikzpicture}
+\end{document}

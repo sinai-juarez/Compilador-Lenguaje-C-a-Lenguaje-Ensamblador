@@ -1,0 +1,212 @@
+% Tarjeta 2: la pantalla del editor explicada y el camino de un programa hasta el VHDL.
+% Se compila con LuaLaTeX:   lualatex Tarjeta2.tex
+\documentclass[10pt]{article}
+
+\usepackage[letterpaper,landscape,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{xcolor,graphicx,tikz}
+\usetikzlibrary{shapes.symbols,arrows.meta,calc,shadows}
+
+\setmainfont{IBMPlexSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{IBMPlexMono}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,Scale=0.92]
+\newfontfamily\titulo{NotoSerifDisplay-ExtraBold.ttf}[Path=fuentes/]
+
+% Paleta del tema claro de la página (docs/css/workbench.css): crema y oliva
+\definecolor{tinta}{HTML}{26281F}
+\definecolor{boton}{HTML}{2F3526}
+\definecolor{oliva}{HTML}{56633D}
+\definecolor{acento}{HTML}{8B9A6E}
+\definecolor{fondo}{HTML}{F7F2EB}
+\definecolor{panel}{HTML}{FDFBF7}
+\definecolor{barra}{HTML}{F2ECE2}
+\definecolor{elevado}{HTML}{EAE2D6}
+\definecolor{borde}{HTML}{CFC8B8}
+\definecolor{texto}{HTML}{26281F}
+\definecolor{texto2}{HTML}{565949}
+\definecolor{nubeA}{HTML}{F5F1E8}
+\definecolor{nubeB}{HTML}{DFD7C4}
+
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+% Número en círculo oscuro
+\newcommand{\num}[1]{\tikz[baseline=(n.base)]\node[circle,fill=boton,text=fondo,font=\bfseries\scriptsize,
+  inner sep=0pt,minimum size=12pt,align=center](n){#1};}
+% Número claro (para la caja oscura)
+\newcommand{\numclaro}[1]{\tikz[baseline=(n.base)]\node[circle,fill=fondo,text=boton,font=\bfseries\scriptsize,
+  inner sep=0pt,minimum size=12pt,align=center](n){#1};}
+% Etiqueta tipo chip
+\newcommand{\chip}[1]{\tikz[baseline=(c.base)]\node[draw=oliva,fill=panel,rounded corners=3pt,
+  font=\bfseries\scriptsize,text=tinta,inner xsep=4pt,inner ysep=2pt,minimum height=0pt,minimum width=0pt,align=center](c){#1};}
+% Bloque de código de ejemplo
+% Contenido de una caja del recorrido: alto fijo, alineado arriba
+\newcommand{\contenido}[1]{\begin{minipage}[t][5.05cm][t]{4.7cm}\raggedright #1\end{minipage}}
+\newcommand{\ejemplo}[1]{\par\vspace{5pt}\colorbox{barra}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+  \ttfamily\fontsize{7}{8.6}\selectfont\color{tinta}#1}}\par}
+
+\begin{document}
+\color{texto}
+% =============================================================================================
+%  HOJA 1: la pantalla del editor, explicada
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm,
+    nube/.style={cloud,cloud puffs=13,cloud puff arc=118,aspect=1.35,inner sep=-2pt,
+                 inner color=nubeA,outer color=nubeB,draw=none},
+    flecha/.style={-{Stealth[length=2.6mm,width=2.2mm]},line width=1.1pt,draw=oliva},
+    marca/.style={circle,fill=boton,draw=fondo,line width=1.2pt,text=fondo,font=\bfseries\small,
+                  inner sep=0pt,minimum size=17pt}]
+  \useasboundingbox (0,0) rectangle (27.94,21.59);
+
+  \node[font=\titulo\fontsize{22.5}{26}\selectfont,text=boton] at (13.97,1.05)
+    {Compilador de lenguaje C a ensamblador (RISC-V, ARM y MIPS)};
+
+  % Monitor con la captura del editor
+  \shade[rounded corners=14pt,top color=boton!80,bottom color=boton!55!acento,drop shadow={opacity=0.25}]
+    (5.25,5.25) rectangle (22.7,16.65);
+  \fill[fondo,rounded corners=3pt] (5.83,5.92) rectangle (22.17,16.13);
+  \node[anchor=north west,inner sep=0pt] at (5.85,5.94) {\includegraphics[width=16.3cm]{img/editor.png}};
+
+  % Marcas sobre la captura (coordenadas de la imagen mostrada a 2420 px de ancho)
+  \begin{scope}[shift={(5.85,5.94)},x=0.006736cm,y=-0.006736cm]
+    \node[marca] (m1) at (105,215) {1};
+    \node[marca] (m2) at (790,215) {2};
+    \node[marca] (m3) at (700,1180) {3};
+    \node[marca] (m4) at (1840,215) {4};
+    \node[marca] (m5) at (2340,1180) {5};
+    \node[marca] (m6) at (2220,215) {6};
+    \node[marca] (m7) at (1650,46) {7};
+  \end{scope}
+
+  % Nubes
+  \node[nube] (n2) at (4.87,3.75) {\begin{minipage}{4.1cm}\centering\small
+      \num{2}\hspace{3pt}{\bfseries\color{tinta}Selecciona o\\escribe tu código}\\[1pt]
+      Abre uno de los 18 ejemplos desde el menú \emph{Programas} o escribe el tuyo en el editor.\end{minipage}};
+  \node[nube] (n7) at (13.95,3.75) {\begin{minipage}{4.6cm}\centering\small
+      \num{7}\hspace{3pt}{\bfseries\color{tinta}Etapas del proceso}\\[1pt]
+      Te indica en qué paso vas: 1~escribir el código, 2~revisar la compilación y 3~obtener el VHDL con
+      tu programa en la ROM.\end{minipage}};
+  \node[nube] (n4) at (22.95,3.85) {\begin{minipage}{4.1cm}\centering\small
+      \num{4}\hspace{3pt}{\bfseries\color{tinta}Elige el\\procesador de destino}\\[1pt]
+      Cambia entre RISC-V, ARM o MIPS antes de compilar. Cambian los registros y el ensamblador; el VHDL
+      siempre es del procesador RISC-V.\end{minipage}};
+  \node[nube] (n1) at (2.55,10.3) {\begin{minipage}{3.6cm}\centering\small
+      \num{1}\hspace{3pt}{\bfseries\color{tinta}Pantalla principal}\\[1pt]
+      \emph{Inicio} regresa a la portada; \emph{Guía paso a paso} te acompaña desde elegir el programa
+      hasta el VHDL.\end{minipage}};
+  \node[nube] (n6) at (25.4,10.3) {\begin{minipage}{3.6cm}\centering\small
+      \num{6}\hspace{3pt}{\bfseries\color{tinta}Ejecuta el compilador}\\[1pt]
+      Pasa tu código por todas las fases y genera el ensamblador de la arquitectura elegida. También
+      funciona con Ctrl\,+\,Enter.\end{minipage}};
+  \node[nube] (n3) at (4.6,18.75) {\begin{minipage}{4.2cm}\centering\small
+      \num{3}\hspace{3pt}{\bfseries\color{tinta}Área de\\edición y respaldo}\\[1pt]
+      Escribe tu programa desde cero o modifica el que está abierto. Con \emph{Guardar} se queda en el
+      navegador y con el botón \texttt{.c} lo descargas.\end{minipage}};
+  \node[nube] (n5) at (23.6,18.75) {\begin{minipage}{4.2cm}\centering\small
+      \num{5}\hspace{3pt}{\bfseries\color{tinta}Panel del procesador}\\[1pt]
+      Resume el destino elegido: cuántos registros tiene y qué archivos vas a obtener, el ensamblador y
+      el VHDL.\end{minipage}};
+
+  % Flechas de cada nube a su marca
+  \draw[flecha] (5.4,4.9) to[out=-40,in=170] (m2.west);
+  \draw[flecha] (13.75,5.15) to[out=-70,in=200] (m7.west);
+  \draw[flecha] (23.7,5.5) to[out=-100,in=60] (m4.north east);
+  \draw[flecha] (3.35,8.75) to[out=60,in=180] (m1.west);
+  \draw[flecha] (24.3,8.8) to[out=110,in=0] (m6.east);
+  \draw[flecha] (5.3,17.1) to[out=60,in=240] (m3.south west);
+  \draw[flecha] (22.9,17.1) to[out=80,in=-90] (m5.south);
+\end{tikzpicture}
+
+\newpage
+% =============================================================================================
+%  HOJA 2: cómo se llegó al código VHDL
+% =============================================================================================
+\noindent\begin{tikzpicture}[x=1cm,y=-1cm,
+    caja/.style={draw=oliva,line width=0.8pt,fill=panel,rounded corners=7pt,anchor=north west,
+                 inner xsep=0.3cm,inner ysep=0.25cm,font=\fontsize{8.6}{10.6}\selectfont},
+    flecha/.style={-{Stealth[length=2.4mm,width=2mm]},line width=1.1pt,draw=oliva},
+    etq/.style={font=\small,text=texto2,fill=white,inner sep=1pt}]
+  \useasboundingbox (0,0) rectangle (27.94,21.59);
+
+  \node[font=\titulo\fontsize{25}{28}\selectfont,text=boton] at (13.97,1.05) {Cómo se llegó al código VHDL};
+  \node[font=\normalsize,text=oliva] at (13.97,2.35)
+    {El camino que sigue un programa dentro del compilador, con un ejemplo real en cada paso};
+
+  \newcommand{\cabeza}[3]{{\fontsize{11.5}{13}\selectfont\bfseries\color{tinta}#1#2}\\[-1pt]
+    {\ttfamily\fontsize{7}{9}\selectfont\color{oliva}#3}\par\vspace{5pt}}
+
+  % ---------- Fila 1 ----------
+  \node[caja,fill=barra] (c0) at (0.95,3.25) {\contenido{%
+    \cabeza{}{Código C}{programa.c}
+    El programa que se escribe o se abre en el editor. Acepta \texttt{int}, \texttt{char}, punteros,
+    arreglos, funciones con recursión, \texttt{if}, \texttt{while}, \texttt{for} y \texttt{switch}.
+    \ejemplo{int doble(int n)\{ return n*2; \}\\int main()\{ int x=5;\\\ \ return doble(x)+1; \}}
+    \vspace{5pt}\chip{Editor o guía de la página}}};
+  \node[caja] (c1) at (7.85,3.25) {\contenido{%
+    \cabeza{\num{1}\,}{Léxico}{compilador/lexer.py}
+    Lee el texto carácter por carácter y lo separa en \textbf{tokens}: palabras reservadas, nombres,
+    números y operadores. Quita espacios y comentarios y expande los \texttt{\#define}.
+    \ejemplo{int\ \ doble\ \ (\ \ \ int\ \ n\ \ \ )\\KW\ \ \ ID\ \ \ \ \ OP\ \ KW\ \ \ ID\ \ OP}
+    \vspace{4pt}{\color{oliva}\small Error típico: carácter inesperado \texttt{'\$'}}}};
+  \node[caja] (c2) at (14.75,3.25) {\contenido{%
+    \cabeza{\num{2}\,}{Sintáctico}{compilador/parser.py}
+    Revisa que los tokens sigan la gramática de C. Es un parser de \textbf{descenso recursivo}: una
+    función por cada regla. Con ellos arma el \textbf{árbol sintáctico}.
+    \ejemplo{doble(x)+1\ \ →\ \ Binario +\\\ ├ Llamada doble(x)\\\ └ Num 1}
+    \vspace{4pt}{\color{oliva}\small Error típico: falta un \texttt{;} o un paréntesis}}};
+  \node[caja] (c3) at (21.65,3.25) {\contenido{%
+    \cabeza{\num{3}\,}{Semántico}{compilador/semantico.py}
+    Recorre el árbol con una \textbf{tabla de símbolos} por ámbitos. Revisa que todo esté declarado, los
+    tipos, el número de argumentos y los \texttt{return}. Anota el tipo de cada expresión.
+    \ejemplo{doble : función int(int)\\x\ \ \ \ \ : int (local de main)}
+    \vspace{4pt}{\color{oliva}\small Error típico: \texttt{'y'} no ha sido declarado}}};
+
+  % ---------- Fila 2 ----------
+  \node[caja] (c4) at (21.65,10.55) {\contenido{%
+    \cabeza{\num{4}\,}{Código intermedio}{compilador/intermedio.py}
+    Convierte el árbol en \textbf{TAC} (código de tres direcciones): una sola operación por línea, con
+    temporales \texttt{t1}, \texttt{t2}. Es igual para los tres procesadores.
+    \ejemplo{x\ \ = 5\\t1 = call doble(x)\\t2 = t1 + 1\\return t2}}};
+  \node[caja] (c5) at (14.75,10.55) {\contenido{%
+    \cabeza{\num{5}\,}{Generación}{compilador/backends/}
+    Traduce cada línea TAC al ensamblador elegido: \textbf{carga} los operandos de la pila,
+    \textbf{opera} y \textbf{guarda} el resultado. En RISC-V usa solo las instrucciones del procesador.
+    \ejemplo{lw\ \ \ t1, -16(s0)\\addi t0, t1, 1\ \ \# t2 = t1 + 1\\sw\ \ \ t0, -20(s0)}
+    \vspace{5pt}\chip{RISC-V}\,\chip{ARM}\,\chip{MIPS}}};
+  \node[caja] (c6) at (7.85,10.55) {\contenido{%
+    \cabeza{\num{6}\,}{Ensamblador}{compilador/ensambladores/}
+    Trabaja en \textbf{dos pasadas}: la primera calcula la dirección de cada etiqueta y la segunda
+    codifica cada instrucción en una palabra de \textbf{32 bits} (en RISC-V, formatos R, I, S y B).
+    \ejemplo{addi t0, t1, 1\\imm=1\ \ rs1=x6\ \ f3=000\\rd=x5\ \ op=0010011\\→ 0x00130293}}};
+  \node[caja,fill=boton,draw=boton,text=fondo] (c7) at (0.95,10.55) {\contenido{%
+    {\fontsize{11.5}{13}\selectfont\bfseries\numclaro{7}\,VHDL}\\[-1pt]
+    {\ttfamily\fontsize{7}{9}\selectfont\color{elevado}compilador/backends/vhdl.py}\par\vspace{5pt}
+    Las palabras van a la \textbf{ROM} y los datos a la \textbf{RAM} del procesador RISC-V con Pipelining,
+    \textbf{segmentado en 5 etapas} con adelantamiento y detección de riesgos.
+    Un solo \texttt{.vhd}; su \texttt{Procesador.vhd} no se modifica.
+    \par\vspace{5pt}\colorbox{panel}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \ttfamily\fontsize{7}{8.6}\selectfont\color{tinta}Resultado (x10) = 11\\Instrucciones = 43\\RAM[0]\ \ \ \ \ \ \ \ = 11}}
+    \par\vspace{5pt}\chip{VHDL}\,\chip{GHDL}\,\chip{Active-HDL}}};
+
+  % ---------- Flechas ----------
+  \draw[flecha] (c0.east) -- node[etq,above=1pt] {texto} (c1.west);
+  \draw[flecha] (c1.east) -- node[etq,above=1pt] {tokens} (c2.west);
+  \draw[flecha] (c2.east) -- node[etq,above=1pt] {árbol} (c3.west);
+  \draw[flecha] (c3.south) -- node[etq,right=4pt,align=center] {árbol\\anotado} (c4.north);
+  \draw[flecha] (c4.west) -- node[etq,above=1pt] {TAC} (c5.east);
+  \draw[flecha] (c5.west) -- node[etq,above=1pt] {.s / .asm} (c6.east);
+  \draw[flecha] (c6.west) -- node[etq,above=1pt] {palabras} (c7.east);
+
+  % ---------- Herramientas ----------
+  \draw[draw=tinta,line width=0.8pt,rounded corners=7pt] (1.36,17.5) rectangle (26.58,20.25);
+  \node[font=\bfseries,text=tinta] at (13.97,18.0) {Herramientas utilizadas};
+  \node[anchor=north,font=\small,align=left] at (13.97,18.35) {%
+    \begin{tabular}{@{}r@{\ \ }l@{\qquad}r@{\ \ }l@{}}
+      Compilador: & \chip{Python 3} &
+      Pruebas: & \chip{gcc}\,\chip{GHDL}\,\chip{154 pruebas automáticas}\\[3pt]
+      Procesador: & \chip{VHDL}\,\chip{Active-HDL} &
+      Página web: & \chip{HTML, CSS y JavaScript}\,\chip{Pyodide}\,\chip{CodeMirror}\,\chip{GitHub Pages}\\[3pt]
+      Emuladores: & \chip{CPUlator}\,\chip{Venus}\,\chip{JsSpim} & &
+    \end{tabular}};
+\end{tikzpicture}
+\end{document}
